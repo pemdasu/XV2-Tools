@@ -679,8 +679,17 @@ namespace Xv2CoreLib.FMP
     }
 
     [YAXSerializeAs("PhysicsMaterial")]
-    public class FMP_PhysicsMaterial
+    public class FMP_PhysicsMaterial : IInstallable
     {
+        [YAXDontSerialize]
+        public int SortID => 0;
+
+        string IInstallable.Index
+        {
+            get => Name;
+            set => Name = value;
+        }
+
         [YAXAttributeForClass]
         public string Name { get; set; }
 
@@ -748,8 +757,17 @@ namespace Xv2CoreLib.FMP
     }
 
     [YAXSerializeAs("MotionPreset")]
-    public class FMP_MotionPreset
+    public class FMP_MotionPreset : IInstallable
     {
+        [YAXDontSerialize]
+        public int SortID => 0;
+
+        string IInstallable.Index
+        {
+            get => Name;
+            set => Name = value;
+        }
+
         [YAXAttributeForClass]
         public string Name { get; set; }
 
@@ -820,8 +838,17 @@ namespace Xv2CoreLib.FMP
         }
     }
 
-    public class FMP_ObjectGroup
+    public class FMP_ObjectGroup : IInstallable
     {
+        [YAXDontSerialize]
+        public int SortID => 0;
+
+        string IInstallable.Index
+        {
+            get => Name;
+            set => Name = value;
+        }
+
         [YAXAttributeForClass]
         public string Name { get; set; }
 
