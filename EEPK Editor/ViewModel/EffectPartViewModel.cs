@@ -69,6 +69,7 @@ namespace EEPK_Organiser.ViewModel
             }
             set
             {
+                if (effectPart.I_06 == value) return;
                 UndoManager.Instance.AddUndo(new UndoableProperty<EffectPart>(nameof(effectPart.I_06), effectPart, effectPart.I_06, value, "Direction Axis"));
                 effectPart.I_06 = value;
             }
