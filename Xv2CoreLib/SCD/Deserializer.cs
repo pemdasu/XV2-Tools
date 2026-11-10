@@ -69,50 +69,44 @@ namespace Xv2CoreLib.SCD
             }
 
             List<string> names = new List<string>();
+            block = new byte[Parser.TypedBlocks[tag].FixedSize];
 
             switch (tag)
             {
                 case "CFG0":
-                    block = new byte[0x0C];
-                    SetFloat(0x08, scdBlock.Config0.MaxSpeed);
+                    SetFloat(0x08, Need(scdBlock, scdBlock.Config0).MaxSpeed);
                     break;
                 case "CFG1":
-                    block = new byte[0x10];
-                    SetFloat(0x08, scdBlock.Config1.MaxSpeed);
-                    SetFloat(0x0C, scdBlock.Config1.RootFollow);
+                    SCD_Config1 config1 = Need(scdBlock, scdBlock.Config1);
+                    SetFloat(0x08, config1.MaxSpeed);
+                    SetFloat(0x0C, config1.RootFollow);
                     break;
                 case "BDY3":
-                    block = new byte[0x9C];
-                    WriteBody3(scdBlock.Body3);
+                    WriteBody3(Need(scdBlock, scdBlock.Body3));
                     names.Add(scdBlock.Body3.Bone);
                     break;
                 case "BDY4":
-                    block = new byte[0xA4];
-                    WriteBody4(scdBlock.Body4);
+                    WriteBody4(Need(scdBlock, scdBlock.Body4));
                     names.Add(scdBlock.Body4.Bone);
                     break;
                 case "BDY5":
-                    block = new byte[0xB0];
-                    WriteBody5(scdBlock.Body5);
+                    WriteBody5(Need(scdBlock, scdBlock.Body5));
                     names.Add(scdBlock.Body5.Bone);
                     break;
                 case "BDY0":
                 case "BDY1":
-                    block = new byte[0xB8];
-                    WriteBodyV2(scdBlock.BodyV2);
+                    WriteBodyV2(Need(scdBlock, scdBlock.BodyV2));
                     names.Add(scdBlock.BodyV2.Bone);
                     break;
                 case "CSR1":
                 case "CSR2":
-                    block = new byte[SCD_Constraint.MaxFixedSize];
-                    WriteConstraint(scdBlock.Constraint);
+                    WriteConstraint(Need(scdBlock, scdBlock.Constraint));
                     block = TrimConstraint(tag, scdBlock.Constraint.FixedSize);
                     names.Add(scdBlock.Constraint.BoneA);
                     names.Add(scdBlock.Constraint.BoneB);
                     break;
                 case "ACT0":
-                    block = new byte[0x40];
-                    WriteSpring(scdBlock.Spring);
+                    WriteSpring(Need(scdBlock, scdBlock.Spring));
                     names.Add(scdBlock.Spring.BoneA);
                     names.Add(scdBlock.Spring.BoneB);
                     break;
@@ -149,32 +143,21 @@ namespace Xv2CoreLib.SCD
 
             bool isTyped = Parser.HasTypedLayout(scdBlock.Tag, scdFile.IsVersion1);
 
-            if (scdBlock.Raw != null)
-            {
-                if (isTyped)
-                    throw new InvalidDataException($"SCD: block {scdBlock.Tag} must use its typed element, not Raw.");
+            if (scdBlock.Raw != null && isTyped)
+                throw new InvalidDataException($"SCD: block {scdBlock.Tag} must use its typed element, not Raw.");
 
-                return;
-            }
+            if (scdBlock.Raw == null && !isTyped)
+                throw ContentMismatch(scdBlock);
+        }
 
-            object expected = null;
+        private T Need<T>(SCD_Block scdBlock, T content) where T : class
+        {
+            return content ?? throw ContentMismatch(scdBlock);
+        }
 
-            switch (scdBlock.Tag)
-            {
-                case "CFG0": expected = scdBlock.Config0; break;
-                case "CFG1": expected = scdBlock.Config1; break;
-                case "BDY3": expected = scdBlock.Body3; break;
-                case "BDY4": expected = scdBlock.Body4; break;
-                case "BDY5": expected = scdBlock.Body5; break;
-                case "BDY0":
-                case "BDY1": expected = scdBlock.BodyV2; break;
-                case "CSR1":
-                case "CSR2": expected = scdBlock.Constraint; break;
-                case "ACT0": expected = scdBlock.Spring; break;
-            }
-
-            if (!isTyped || expected == null)
-                throw new InvalidDataException($"SCD: block {scdBlock.Tag} has content that does not match its tag in layout version {scdFile.LayoutVersion}. Body3, Body4 and Body5 need layout version 1, BodyV2 needs BDY0 or BDY1 with another layout version, and other tags need Raw.");
+        private InvalidDataException ContentMismatch(SCD_Block scdBlock)
+        {
+            return new InvalidDataException($"SCD: block {scdBlock.Tag} has content that does not match its tag in layout version {scdFile.LayoutVersion}. Body3, Body4 and Body5 need layout version 1, BodyV2 needs BDY0 or BDY1 with another layout version, and other tags need Raw.");
         }
 
         private byte[] TrimConstraint(string tag, int fixedSize)

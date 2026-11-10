@@ -87,33 +87,33 @@ namespace Xv2CoreLib.SCD
                 return scdBlock;
             }
 
-            List<string> names = ReadNames(blockStart, tag, size, GetNameCount(tag), out int fixedSize);
+            List<string> names = ReadNames(blockStart, tag, size, TypedBlocks[tag].NameCount, out int fixedSize);
 
             switch (tag)
             {
                 case "CFG0":
-                    LoadFixed(blockStart, tag, fixedSize, 0x0C);
+                    LoadFixed(blockStart, tag, fixedSize);
                     scdBlock.Config0 = new SCD_Config0() { MaxSpeed = F(0x08) };
                     break;
                 case "CFG1":
-                    LoadFixed(blockStart, tag, fixedSize, 0x10);
+                    LoadFixed(blockStart, tag, fixedSize);
                     scdBlock.Config1 = new SCD_Config1() { MaxSpeed = F(0x08), RootFollow = F(0x0C) };
                     break;
                 case "BDY3":
-                    LoadFixed(blockStart, tag, fixedSize, 0x9C);
+                    LoadFixed(blockStart, tag, fixedSize);
                     scdBlock.Body3 = ParseBody3();
                     break;
                 case "BDY4":
-                    LoadFixed(blockStart, tag, fixedSize, 0xA4);
+                    LoadFixed(blockStart, tag, fixedSize);
                     scdBlock.Body4 = ParseBody4();
                     break;
                 case "BDY5":
-                    LoadFixed(blockStart, tag, fixedSize, 0xB0);
+                    LoadFixed(blockStart, tag, fixedSize);
                     scdBlock.Body5 = ParseBody5();
                     break;
                 case "BDY0":
                 case "BDY1":
-                    LoadFixed(blockStart, tag, fixedSize, 0xB8);
+                    LoadFixed(blockStart, tag, fixedSize);
                     scdBlock.BodyV2 = ParseBodyV2();
                     break;
                 case "CSR1":
@@ -129,7 +129,7 @@ namespace Xv2CoreLib.SCD
                     scdBlock.Constraint.FixedSize = fixedSize;
                     break;
                 case "ACT0":
-                    LoadFixed(blockStart, tag, fixedSize, 0x40);
+                    LoadFixed(blockStart, tag, fixedSize);
                     scdBlock.Spring = ParseSpring();
                     scdBlock.Spring.BoneA = names[0];
                     scdBlock.Spring.BoneB = names[1];
@@ -143,18 +143,30 @@ namespace Xv2CoreLib.SCD
         }
 
         /// <summary>
+        /// Fixed size and number of name offsets at block offset 0x08, for each tag with a typed model.
+        /// CSR1 and CSR2 can be shorter than their size here, see <see cref="SCD_Constraint.FixedSize"/>.
+        /// </summary>
+        internal static readonly Dictionary<string, (int FixedSize, int NameCount)> TypedBlocks = new Dictionary<string, (int, int)>()
+        {
+            { "CFG0", (0x0C, 0) },
+            { "CFG1", (0x10, 0) },
+            { "BDY3", (0x9C, 1) },
+            { "BDY4", (0xA4, 1) },
+            { "BDY5", (0xB0, 1) },
+            { "BDY0", (0xB8, 1) },
+            { "BDY1", (0xB8, 1) },
+            { "CSR1", (SCD_Constraint.MaxFixedSize, 2) },
+            { "CSR2", (SCD_Constraint.MaxFixedSize, 2) },
+            { "ACT0", (0x40, 2) }
+        };
+
+        /// <summary>
         /// True for tags with a typed model in this layout version. Other blocks are kept as raw bytes.
         /// </summary>
         internal static bool HasTypedLayout(string tag, bool isVersion1)
         {
             switch (tag)
             {
-                case "CFG0":
-                case "CFG1":
-                case "CSR1":
-                case "CSR2":
-                case "ACT0":
-                    return true;
                 case "BDY3":
                 case "BDY4":
                 case "BDY5":
@@ -163,31 +175,14 @@ namespace Xv2CoreLib.SCD
                 case "BDY1":
                     return !isVersion1;
                 default:
-                    return false;
+                    return TypedBlocks.ContainsKey(tag);
             }
         }
 
-        /// <summary>
-        /// Number of name offset fields at block offset 0x08 in a typed block.
-        /// </summary>
-        internal static int GetNameCount(string tag)
+        private void LoadFixed(int blockStart, string tag, int fixedSize)
         {
-            switch (tag)
-            {
-                case "CSR1":
-                case "CSR2":
-                case "ACT0":
-                    return 2;
-                case "CFG0":
-                case "CFG1":
-                    return 0;
-                default:
-                    return 1;
-            }
-        }
+            int expectedSize = TypedBlocks[tag].FixedSize;
 
-        private void LoadFixed(int blockStart, string tag, int fixedSize, int expectedSize)
-        {
             if (fixedSize != expectedSize)
                 throw new InvalidDataException($"SCD: block {tag} at 0x{blockStart:X} has {fixedSize} fixed bytes, expected {expectedSize}.");
 

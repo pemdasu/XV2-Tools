@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
+using Xv2CoreLib.BCS;
 using YAXLib;
+using YAXLib.Attributes;
 
 namespace Xv2CoreLib.SCD
 {
@@ -115,39 +116,18 @@ namespace Xv2CoreLib.SCD
         public SCD_Body Body => (SCD_Body)Body3 ?? (SCD_Body)Body4 ?? (SCD_Body)Body5 ?? BodyV2;
     }
 
+    //Shipped axes and pivots use negative zero, which float formatting and parsing on .NET Framework drop.
     public class SCD_Vector3
     {
-        [YAXDontSerialize]
+        [YAXAttributeForClass]
+        [YAXCustomSerializer(typeof(BcsFloatSerializer))]
         public float X { get; set; }
-        [YAXDontSerialize]
+        [YAXAttributeForClass]
+        [YAXCustomSerializer(typeof(BcsFloatSerializer))]
         public float Y { get; set; }
-        [YAXDontSerialize]
+        [YAXAttributeForClass]
+        [YAXCustomSerializer(typeof(BcsFloatSerializer))]
         public float Z { get; set; }
-
-        //Text forms keep the sign of negative zero, which float formatting and parsing on .NET Framework drop. Shipped axes and pivots use negative zero.
-        [YAXAttributeForClass]
-        [YAXSerializeAs("X")]
-        public string XText { get => FormatFloat(X); set => X = ParseFloat(value); }
-        [YAXAttributeForClass]
-        [YAXSerializeAs("Y")]
-        public string YText { get => FormatFloat(Y); set => Y = ParseFloat(value); }
-        [YAXAttributeForClass]
-        [YAXSerializeAs("Z")]
-        public string ZText { get => FormatFloat(Z); set => Z = ParseFloat(value); }
-
-        private static string FormatFloat(float value)
-        {
-            if (value == 0f && BitConverter.GetBytes(value)[3] == 0x80)
-                return "-0";
-
-            return value.ToString("R", CultureInfo.InvariantCulture);
-        }
-
-        private static float ParseFloat(string text)
-        {
-            float value = float.Parse(text, CultureInfo.InvariantCulture);
-            return value == 0f && text.TrimStart().StartsWith("-") ? -0f : value;
-        }
     }
 
     public class SCD_Config0
