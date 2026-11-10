@@ -221,26 +221,6 @@ namespace Xv2CoreLib.ValuesDictionary
             { 0x5 , "Unknown (5)" },
         };
 
-        public static string GetEepkTypeName(ushort type)
-        {
-            return EepkType.TryGetValue(type, out string name) ? name : type.ToString();
-        }
-
-        public static string GetAnimationEanTypeName(ushort type)
-        {
-            return AnimationEanType.TryGetValue(type, out string name) ? name : $"Unknown ({type})";
-        }
-
-        public static string GetCameraEanTypeName(ushort type)
-        {
-            return CameraEanType.TryGetValue(type, out string name) ? name : $"Unknown ({type})";
-        }
-
-        public static string GetAcbTypeName(ushort type)
-        {
-            return AcbType.TryGetValue(type, out string name) ? name : type.ToString();
-        }
-
         //AcbType
         public static Dictionary<ushort, string> AcbType { get; private set; } = new Dictionary<ushort, string>()
         {
@@ -457,34 +437,34 @@ namespace Xv2CoreLib.ValuesDictionary
         public static Dictionary<int, string> BacFunctionParam1Names { get; private set; } = new Dictionary<int, string>()
         {
             { 0x2 , "Damage" },
-            { 0x4 , "Ki Amount" },
+            { 0x4 , "Ki Drain" },
             { 0x5 , "Release Speed" },
-            { 0xb , "New Duration" },
-            { 0xf , "Damage Amount" },
+            { 0xb , "New Duration (Frames)" },
+            { 0xf , "Damage (No KO)" },
             { 0x10 , "BSA Condition" },
             { 0x13 , "PartSet ID" },
             { 0x14 , "PartSet ID" },
-            { 0x16 , "Stamina Amount" },
+            { 0x16 , "Stamina Drain" },
             { 0x18 , "Health Amount" },
             { 0x19 , "Lock-On Duration (Frames)" },
             { 0x1a , "Lock-On Duration (Frames)" },
             { 0x1d , "BAC Entry Index" },
             { 0x25 , "BAC Entry Index" },
             { 0x26 , "BSA Condition" },
-            { 0x2a , "BoneScale ID" },
+            { 0x2a , "BoneScale ID (-1 Resets)" },
             { 0x2b , "Lock-on Range" },
             { 0x31 , "Health Percent" },
             { 0x37 , "Hit Block Duration" },
-            { 0x39 , "Divider Angle" },
+            { 0x39 , "Divider Angle (Degrees)" },
             { 0x3c , "Hit Stop Frames" },
             { 0x40 , "Range" },
             { 0x43 , "Stamina Cost" },
-            { 0x44 , "Health Percent" },
+            { 0x44 , "Damage (Health Percent)" },
             { 0x4a , "Cooldown (Seconds)" },
             { 0x4c , "PUP ID" },
             { 0x4e , "Skill ID" },
             { 0x50 , "Throw Duration (Frames)" },
-            { 0x54 , "New Duration" },
+            { 0x54 , "New Duration (Frames)" },
             { 0x55 , "Post Effects Stop Mode" },
             { 0x57 , "Partset (Colorable)" },
             { 0x58 , "Maximum Hit Stun (Frames)" },
@@ -524,51 +504,9 @@ namespace Xv2CoreLib.ValuesDictionary
             { 0x65 , "Transformation Stage" },
         };
 
-        //Param1 ToolTips
-        public static Dictionary<int, string> BacFunctionParam1ToolTips { get; private set; } = new Dictionary<int, string>()
-        {
-            { 0x4 , "Positive amounts drain Ki, negative amounts give." },
-            { 0xb , "Duration to use for the throw, in frames. Negative values leave it unchanged." },
-            { 0xf , "Positive values damage the user and allies without causing a knockout." },
-            { 0x10 , "Should match the BAC condition on the projectile BSA entry (BsaEntryPassing type)." },
-            { 0x13 , "Can only use PartSets that are loaded with the character (starting costume + any PartSets on an awoken skill) or 100 and 200." },
-            { 0x14 , "Can only use PartSets that are loaded with the character (starting costume + any PartSets on an awoken skill) or 100 and 200." },
-            { 0x16 , "Positive amounts drain stamina, negative amounts give." },
-            { 0x18 , "Amount added to health, up to the maximum health." },
-            { 0x19 , "How long enemies remain locked on to the user, in frames." },
-            { 0x1a , "How long the current target remains locked on to the user, in frames." },
-            { 0x1d , "Index of the BAC entry to play, counted from the first entry of this BAC file." },
-            { 0x25 , "Index of the BAC entry to play, counted from the first entry of this BAC file." },
-            { 0x26 , "Should match the BAC condition on the projectile BSA entry (BsaEntryPassing type)." },
-            { 0x2a , "This is either the BoneScale entry ID, or -1 to deactivate (return to default bone scale)." },
-            { 0x31 , "Percentage of maximum health to restore over the function duration." },
-            { 0x39 , "Angle of the screen divider in degrees." },
-            { 0x3c , "Freezes the user for this many frames when the row starts." },
-            { 0x43 , "Positive values for stamina drain, negative for gain." },
-            { 0x44 , "Damage before other modifiers, as a percentage of maximum health. Negative values prevent a knockout." },
-            { 0x4a , "Time before the current skill can be used again, in seconds." },
-            { 0x50 , "Duration to use for the throw, in frames. Negative values leave it unchanged." },
-            { 0x58 , "Only applies to hits with a Victim Stun value at or below this limit." },
-            { 0x62 , "Changes to the selected BAC entry when accumulated damage taken reaches this amount." },
-            { 0x64 , "Only applies to hits with a Victim Stun value at or below this limit." },
-            { 0x54 , "Restarts the current throw timer with this duration, in frames. Negative values leave it unchanged." },
-            { 0x4c , "ID of the PUP entry to activate. Unlike the first function (27 / Activate Power Up) this can stack, and does not need to be defined on the CUS entry of the skill, allowing for multiple different power ups to be active at the same time." },
-        };
-
-        //Param1 ToolTips
-        public static Dictionary<int, string> BacFunctionParam2ToolTips { get; private set; } = new Dictionary<int, string>()
-        {
-            { 0x1d , "Wait this many frames after registered projectiles clear before changing entries." },
-            { 0x25 , "Skill Types:\nSuper = 5\nUltimate = 6\nAny = 3\nEvasive = 7\nKi Blast = 9" },
-            { 0x26 , "Skill Types:\nSuper = 5\nUltimate = 6\nAny = 3\nEvasive = 7\nKi Blast = 9" },
-            { 0x2b , "Zero searches fighters only. A nonzero value also searches stage objects." },
-            { 0x50 , "Blocks Z-Vanish for this many frames." },
-            { 0x58 , "Zero excludes Super skills. A nonzero value includes them." },
-            { 0x62 , "Index of the BAC entry to play, counted from the first entry of this BAC file." },
-            { 0x64 , "Zero excludes Super skills. A nonzero value includes them." },
-            { 0x5f , "Auto-dodge requires health at or below this percentage of maximum health." },
-            { 0x65 , "Auto-dodge requires health at or below this percentage of maximum health." }
-        };
+        //Empty on purpose. XenoKit still reads these, and the param names now carry the meaning.
+        public static Dictionary<int, string> BacFunctionParam1ToolTips { get; private set; } = new Dictionary<int, string>();
+        public static Dictionary<int, string> BacFunctionParam2ToolTips { get; private set; } = new Dictionary<int, string>();
 
         //Function Parameter count
         public static Dictionary<int, int> BacFunctionParamCount { get; private set; } = new Dictionary<int, int>()
@@ -875,13 +813,8 @@ namespace Xv2CoreLib.ValuesDictionary
 
         public static string GetPhysicsObjectFunctionName(ushort function)
         {
-            switch (function & 0xFF)
-            {
-                case 0: return "SCD Flag";
-                case 1: return "SCD Vector";
-                case 2: return "Play SCD Animation";
-                default: return "Unknown";
-            }
+            var type = (BAC_Type18.FunctionType)(function & 0xFF);
+            return System.Enum.IsDefined(typeof(BAC_Type18.FunctionType), type) ? type.ToString() : "Unknown";
         }
 
         //Bac ProjectileCallback

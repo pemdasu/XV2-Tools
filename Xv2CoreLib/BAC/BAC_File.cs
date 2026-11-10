@@ -1668,7 +1668,7 @@ namespace Xv2CoreLib.BAC
     public class BAC_Type0 : BAC_TypeBase
     {
         [YAXDontSerialize]
-        public override string Type => $"Animation ({ValuesDictionary.BAC.GetAnimationEanTypeName((ushort)EanType)}, {EanIndex})";
+        public override string Type => $"Animation ({ValuesDictionary.BAC.AnimationEanType.GetName((ushort)EanType, $"Unknown ({(ushort)EanType})")}, {EanIndex})";
         [YAXDontSerialize]
         public override int TypeID => 0;
 
@@ -1865,10 +1865,17 @@ namespace Xv2CoreLib.BAC
 
         public static bool IsFullBodyAnimation(EanTypeEnum ean)
         {
-            return ean == EanTypeEnum.Common || ean == EanTypeEnum.Character || ean == EanTypeEnum.Skill || ean == EanTypeEnum.MCM_DBA
-                || ean == EanTypeEnum.MCM_TTL || ean == EanTypeEnum.MCM_TU6 || ean == EanTypeEnum.MCM_TU13_5
-                || ean == EanTypeEnum.CommonTTL || ean == EanTypeEnum.MCM_XV1 || ean == EanTypeEnum.CM2_XVS
-                || ean == EanTypeEnum.MCM_CommonFull || ean == EanTypeEnum.CM2_XAC || ean == EanTypeEnum.CM2_XAN;
+            switch (ean)
+            {
+                case EanTypeEnum.CommonTail:
+                case EanTypeEnum.FaceBase:
+                case EanTypeEnum.FaceForehead:
+                case EanTypeEnum.MCM_LeftHand:
+                case EanTypeEnum.MCM_BothHands:
+                    return false;
+                default:
+                    return Enum.IsDefined(typeof(EanTypeEnum), ean);
+            }
         }
 
         public static bool IsFaceAnimation(EanTypeEnum ean)
@@ -2368,7 +2375,7 @@ namespace Xv2CoreLib.BAC
         public ushort MovementFlags { get; set; } //uint16
         [YAXAttributeFor("I_10")]
         [YAXSerializeAs("value")]
-        public ushort I_10 { get; set; } //bit 0 is TeleportWithoutTarget
+        public ushort I_10 { get; set; }
         [YAXDontSerialize]
         public bool TeleportWithoutTarget
         {
@@ -3004,7 +3011,7 @@ namespace Xv2CoreLib.BAC
         public string CalculateTypeString()
         {
             string enable = EffectFlags.HasFlag(EffectFlagsEnum.Off) ? "Disable" : "Enable";
-            return $"Effect ({Xv2CoreLib.ValuesDictionary.BAC.GetEepkTypeName((ushort)EepkType)}, {EffectID}, {enable})";
+            return $"Effect ({ValuesDictionary.BAC.EepkType.GetName((ushort)EepkType, ((ushort)EepkType).ToString())}, {EffectID}, {enable})";
         }
     }
 
@@ -3254,7 +3261,7 @@ namespace Xv2CoreLib.BAC
     public class BAC_Type10 : BAC_TypeBase, IBacBone
     {
         [YAXDontSerialize]
-        public override string Type => $"Camera ({ValuesDictionary.BAC.GetCameraEanTypeName((ushort)EanType)}, {EanIndex})";
+        public override string Type => $"Camera ({ValuesDictionary.BAC.CameraEanType.GetName((ushort)EanType, $"Unknown ({(ushort)EanType})")}, {EanIndex})";
         [YAXDontSerialize]
         public override int TypeID => 10;
 
@@ -3385,7 +3392,7 @@ namespace Xv2CoreLib.BAC
         [YAXAltAliases("UseCharacterSpecificCameraEan/value")]
         [YAXAttributeFor("DontFitToBodySize")]
         [YAXSerializeAs("value")]
-        public bool DontFitToBodySize { get; set; } //I_74_3
+        public bool DontFitToBodySize { get; set; }
         [YAXAttributeFor("Flag_74")]
         [YAXSerializeAs("Unk4")]
         public bool I_74_4 { get; set; } //I_74_4
@@ -3395,7 +3402,7 @@ namespace Xv2CoreLib.BAC
         [YAXAltAliases("DontOverrideActiveCameras/value")]
         [YAXAttributeFor("Secondary")]
         [YAXSerializeAs("value")]
-        public bool Secondary { get; set; } //I_74_6
+        public bool Secondary { get; set; }
 
 
         [YAXAttributeFor("ExtraFlags")]
@@ -3507,7 +3514,7 @@ namespace Xv2CoreLib.BAC
     public class BAC_Type11 : BAC_TypeBase
     {
         [YAXDontSerialize]
-        public override string Type => $"Sound ({Xv2CoreLib.ValuesDictionary.BAC.GetAcbTypeName((ushort)AcbType)}, {CueId})";
+        public override string Type => $"Sound ({ValuesDictionary.BAC.AcbType.GetName((ushort)AcbType, ((ushort)AcbType).ToString())}, {CueId})";
         [YAXDontSerialize]
         public override int TypeID => 11;
 
@@ -3579,23 +3586,9 @@ namespace Xv2CoreLib.BAC
     public class BAC_Type12 : BAC_TypeBase
     {
         [YAXDontSerialize]
-        public override string Type => $"{BAC_File.BacTypeNames[TypeID]} ({AxisText})";
+        public override string Type => $"{BAC_File.BacTypeNames[TypeID]} ({Axis})";
         [YAXDontSerialize]
         public override int TypeID => 12;
-
-        [YAXDontSerialize]
-        private string AxisText
-        {
-            get
-            {
-                List<string> names = new List<string>();
-                if ((Axis & TargetingAxis.Unk1) != 0) names.Add("Keep Airborne");
-                if ((Axis & TargetingAxis.PitchTrackingEnable) != 0) names.Add("Pitch Tracking");
-                if ((Axis & TargetingAxis.Unk3) != 0) names.Add("Disable Left Foot Planting");
-                if ((Axis & TargetingAxis.Unk4) != 0) names.Add("Disable Right Foot Planting");
-                return names.Count == 0 ? "None" : string.Join(", ", names);
-            }
-        }
 
         [YAXAttributeFor("Axis")]
         [YAXSerializeAs("value")]
@@ -4553,7 +4546,7 @@ namespace Xv2CoreLib.BAC
         public ushort I_08 { get; set; } //always 0
         [YAXAttributeFor("I_10")]
         [YAXSerializeAs("value")]
-        public ushort I_10 { get; set; } //bit 0 is AllowLoop
+        public ushort I_10 { get; set; }
         [YAXDontSerialize]
         public bool AllowLoop
         {
@@ -4715,41 +4708,24 @@ namespace Xv2CoreLib.BAC
         [YAXDontSerialize]
         public override int TypeID => 23;
 
-        [Flags]
-        public enum TransparencyFlagsEnum : byte
-        {
-            //Only 1,2 and 3 used in game files
-            Unk1 = 0x1,
-            Activate = 0x2,
-            Unk3 = 0x4,
-            Unk4 = 0x8,
-            Unk5 = 0x10,
-            Unk6 = 0x20,
-            Unk7 = 0x40,
-            Unk8 = 0x80
-        }
-
+        //Old XML wrote this as flags, so "Unk1, Activate" still reads as Vanish3.
         public enum DrawTypeEnum : byte
         {
             Default = 0,
+            [YAXAltAliases("Unk1")]
             Vanish = 1,
+            [YAXAltAliases("Activate")]
             Vanish2 = 2,
             Vanish3 = 3,
+            [YAXAltAliases("Unk3")]
             Unk4 = 4,
             Figure = 5
         }
 
-        [YAXDontSerialize]
-        public DrawTypeEnum DrawType
-        {
-            get => (DrawTypeEnum)TransparencyFlags;
-            set => TransparencyFlags = (TransparencyFlagsEnum)value;
-        }
-
-        //NOTE: Not actually a flags value, it seems.
-        [YAXAttributeFor("Transparency_Flags")]
+        [YAXAltAliases("Transparency_Flags/value")]
+        [YAXAttributeFor("DrawType")]
         [YAXSerializeAs("value")]
-        public TransparencyFlagsEnum TransparencyFlags { get; set; }
+        public DrawTypeEnum DrawType { get; set; }
 
         [YAXAttributeFor("HorizontalLineSize")]
         [YAXSerializeAs("value")]
@@ -4832,10 +4808,6 @@ namespace Xv2CoreLib.BAC
 
         public static List<BAC_Type23> Read(byte[] rawBytes, int offset, int count)
         {
-            if (rawBytes == null) throw new ArgumentNullException(nameof(rawBytes));
-            if (offset < 0 || count < 0 || (long)offset + (long)count * 64 > rawBytes.Length)
-                throw new InvalidDataException("BACType23.Read: Rows exceed the file size.");
-
             List<BAC_Type23> Type23 = new List<BAC_Type23>();
 
             for (int i = 0; i < count; i++)
@@ -4846,7 +4818,7 @@ namespace Xv2CoreLib.BAC
                     Duration = BitConverter.ToUInt16(rawBytes, offset + 2),
                     I_04 = BitConverter.ToUInt16(rawBytes, offset + 4),
                     Flags = BitConverter.ToUInt16(rawBytes, offset + 6),
-                    TransparencyFlags = (TransparencyFlagsEnum)rawBytes[offset + 8],
+                    DrawType = (DrawTypeEnum)rawBytes[offset + 8],
                     HorizontalLineSize = rawBytes[offset + 9],
                     VerticalLineSize = rawBytes[offset + 10],
                     HorizontalLineSpacing = rawBytes[offset + 11],
@@ -4884,7 +4856,7 @@ namespace Xv2CoreLib.BAC
                 bytes.AddRange(BitConverter.GetBytes(type.Duration));
                 bytes.AddRange(BitConverter.GetBytes(type.I_04));
                 bytes.AddRange(BitConverter.GetBytes(type.Flags));
-                bytes.Add((byte)type.TransparencyFlags);
+                bytes.Add((byte)type.DrawType);
                 bytes.Add(type.HorizontalLineSize);
                 bytes.Add(type.VerticalLineSize);
                 bytes.Add(type.HorizontalLineSpacing);
@@ -5394,7 +5366,7 @@ namespace Xv2CoreLib.BAC
     public class BAC_Type28 : BAC_TypeBase
     {
         [YAXDontSerialize]
-        public override string Type => $"DYT Blend ({StartMainCluster})";
+        public override string Type => $"{BAC_File.BacTypeNames[TypeID]} ({StartMainCluster})";
         [YAXDontSerialize]
         public override int TypeID => 28;
 
@@ -5861,8 +5833,12 @@ namespace Xv2CoreLib.BAC
         Character_VOX = 3,
         Footsteps = 4,
         Mission_SE = 5,
+        Quest_Common_SE = 6,
+        Quest_SE = 7,
+        Title_SE = 8,
         Skill_SE = 10,
-        Skill_VOX = 11
+        Skill_VOX = 11,
+        Ultimate_VOX = 12
     }
 
     [Flags]
@@ -5927,16 +5903,19 @@ namespace Xv2CoreLib.BAC
         Hide = 1
     }
 
+    [Flags]
     public enum TargetingAxis : ushort
     {
-        [YAXAltAliases("Y")]
-        Unk1 = 0x1,
-        [YAXAltAliases("Z")]
-        PitchTrackingEnable = 0x2,
-        Unk3 = 0x4,
-        Unk4 = 0x8,
         [YAXAltAliases("X")]
-        None = 0
+        None = 0,
+        [YAXAltAliases("Y", "Unk1")]
+        KeepAirborne = 0x1,
+        [YAXAltAliases("Z", "PitchTrackingEnable")]
+        PitchTracking = 0x2,
+        [YAXAltAliases("Unk3")]
+        DisableLeftFootPlanting = 0x4,
+        [YAXAltAliases("Unk4")]
+        DisableRightFootPlanting = 0x8
     }
 
     public enum BoneLinks : ushort

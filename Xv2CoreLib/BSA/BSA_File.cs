@@ -21,7 +21,8 @@ namespace Xv2CoreLib.BSA
         EvasiveSkill = 7,
         KiBlastSkill = 9,
         Stage = 11,
-        AwokenSkillGroup = 12
+        [YAXAltAliases("AwokenSkillGroup")]
+        NEW_AwokenSkill = 12
     }
 
     public enum AcbType
@@ -164,11 +165,7 @@ namespace Xv2CoreLib.BSA
 
         public void SaveBinary(string path)
         {
-            if (!Directory.Exists(Path.GetDirectoryName(path)))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-            }
-            new Deserializer(this, path);
+            Save(path);
         }
 
         public bool IsNull()
@@ -356,7 +353,7 @@ namespace Xv2CoreLib.BSA
         [YAXAttributeFor("Spawn_Offset_Bits")]
         [YAXSerializeAs("values")]
         [YAXCollection(YAXCollectionSerializationTypes.Serially, SeparateBy = ", ")]
-        public int[] SpawnOffsetBits { get; set; } = new int[3]; // size 3
+        public int[] SpawnOffsetBits { get; set; } = new int[3];
 
         [YAXDontSerializeIfNull]
         [YAXSerializeAs("AfterEffects")]
@@ -1018,11 +1015,11 @@ namespace Xv2CoreLib.BSA
         public float F_44 { get; set; }
         [YAXAttributeFor("Hit_Amount")]
         [YAXSerializeAs("value")]
-        public UInt16 HitCountControl { get; set; }
+        public UInt16 HitAmount { get; set; }
         [YAXAltAliases("Hitbox_Lifetime/value")]
         [YAXAttributeFor("Hitbox_Priority")]
         [YAXSerializeAs("value")]
-        public UInt16 I_50 { get; set; }
+        public UInt16 HitboxPriority { get; set; }
         [YAXAttributeFor("I_52")]
         [YAXSerializeAs("value")]
         public UInt16 I_52 { get; set; }
@@ -1045,15 +1042,15 @@ namespace Xv2CoreLib.BSA
         [YAXDontSerialize]
         public byte HitLimit
         {
-            get => (byte)HitCountControl;
-            set => HitCountControl = (ushort)((HitCountControl & 0xFF00) | value);
+            get => (byte)HitAmount;
+            set => HitAmount = (ushort)((HitAmount & 0xFF00) | value);
         }
 
         [YAXDontSerialize]
         public sbyte HitSlot
         {
-            get => unchecked((sbyte)(HitCountControl >> 8));
-            set => HitCountControl = (ushort)((HitCountControl & 0x00FF) | (unchecked((byte)value) << 8));
+            get => unchecked((sbyte)(HitAmount >> 8));
+            set => HitAmount = (ushort)((HitAmount & 0x00FF) | (unchecked((byte)value) << 8));
         }
 
         [YAXDontSerialize]
@@ -1179,7 +1176,7 @@ namespace Xv2CoreLib.BSA
         [YAXAltAliases("I_06/value")]
         [YAXAttributeFor("Attachment_Selector")]
         [YAXSerializeAs("value")]
-        public ushort I_06 { get; set; }
+        public ushort AttachmentSelector { get; set; }
         [YAXAttributeFor("Effect")]
         [YAXSerializeAs("Switch")]
         public Switch I_08 { get; set; }
@@ -1305,11 +1302,11 @@ namespace Xv2CoreLib.BSA
         [YAXAltAliases("I_00/value")]
         [YAXAttributeFor("BPE_Index")]
         [YAXSerializeAs("value")]
-        public ushort I_00 { get; set; }
+        public ushort BpeIndex { get; set; }
         [YAXAltAliases("I_02/value")]
         [YAXAttributeFor("Attachment_Selector")]
         [YAXSerializeAs("value")]
-        public ushort I_02 { get; set; }
+        public ushort AttachmentSelector { get; set; }
         [YAXAttributeFor("I_04")]
         [YAXSerializeAs("value")]
         public int I_04 { get; set; }
@@ -1429,7 +1426,7 @@ namespace Xv2CoreLib.BSA
         [YAXAttributeFor("Function_Flags")]
         [YAXSerializeAs("value")]
         [YAXHexValue]
-        public ushort Function { get; set; }
+        public ushort FunctionFlags { get; set; }
         [YAXAttributeFor("I_10")]
         [YAXSerializeAs("value")]
         [YAXHexValue]
@@ -1675,50 +1672,30 @@ namespace Xv2CoreLib.BSA
         [YAXSerializeAs("value")]
         [YAXFormat("0.0##########")]
         public float F_60 { get; set; }
-        [YAXAttributeFor("I_64")]
+        [YAXAltAliases("I_64/value:uint")]
+        [YAXAttributeFor("Target_Effect_Position_Y")]
         [YAXSerializeAs("value")]
-        public uint I_64 { get; set; }
+        [YAXFormat("0.0##########")]
+        public float TargetEffectPositionY { get; set; }
         [YAXAttributeFor("F_68")]
         [YAXSerializeAs("value")]
         [YAXFormat("0.0##########")]
         public float F_68 { get; set; }
-        [YAXAttributeFor("I_72")]
+        [YAXAltAliases("I_72/value:uint")]
+        [YAXAttributeFor("Target_Effect_Rotation_X")]
         [YAXSerializeAs("value")]
-        public uint I_72 { get; set; }
-        [YAXAttributeFor("I_76")]
+        [YAXFormat("0.0##########")]
+        public float TargetEffectRotationX { get; set; }
+        [YAXAltAliases("I_76/value:uint")]
+        [YAXAttributeFor("Target_Effect_Rotation_Y")]
         [YAXSerializeAs("value")]
-        public uint I_76 { get; set; }
-        [YAXAttributeFor("I_80")]
+        [YAXFormat("0.0##########")]
+        public float TargetEffectRotationY { get; set; }
+        [YAXAltAliases("I_80/value:uint")]
+        [YAXAttributeFor("Target_Effect_Rotation_Z")]
         [YAXSerializeAs("value")]
-        public uint I_80 { get; set; }
-
-        [YAXDontSerialize]
-        public float TargetEffectPositionY
-        {
-            get => BitConverter.ToSingle(BitConverter.GetBytes(I_64), 0);
-            set => I_64 = BitConverter.ToUInt32(BitConverter.GetBytes(value), 0);
-        }
-
-        [YAXDontSerialize]
-        public float TargetEffectRotationX
-        {
-            get => BitConverter.ToSingle(BitConverter.GetBytes(I_72), 0);
-            set => I_72 = BitConverter.ToUInt32(BitConverter.GetBytes(value), 0);
-        }
-
-        [YAXDontSerialize]
-        public float TargetEffectRotationY
-        {
-            get => BitConverter.ToSingle(BitConverter.GetBytes(I_76), 0);
-            set => I_76 = BitConverter.ToUInt32(BitConverter.GetBytes(value), 0);
-        }
-
-        [YAXDontSerialize]
-        public float TargetEffectRotationZ
-        {
-            get => BitConverter.ToSingle(BitConverter.GetBytes(I_80), 0);
-            set => I_80 = BitConverter.ToUInt32(BitConverter.GetBytes(value), 0);
-        }
+        [YAXFormat("0.0##########")]
+        public float TargetEffectRotationZ { get; set; }
         [YAXAltAliases("Effect_Placement_Flags/value", "I_84/value")]
         [YAXAttributeFor("Target_Effect_Flags")]
         [YAXSerializeAs("value")]
@@ -1781,11 +1758,11 @@ namespace Xv2CoreLib.BSA
                 case BSA_Type4 type4:
                     return $"Deflection ({type4.ShapeType}, {type4.ShapeFlags})";
                 case BSA_Type6 type6:
-                    return $"Effect ({ValuesDictionary.BSA.GetEepkTypeName(type6.EepkType)}, {type6.SkillID}, {type6.EffectID}, {type6.I_08})";
+                    return $"Effect ({ValuesDictionary.BSA.EepkType.GetName(type6.EepkType, type6.EepkType.ToString())}, {type6.SkillID}, {type6.EffectID}, {type6.I_08})";
                 case BSA_Type7 type7:
-                    return $"Sound ({ValuesDictionary.BSA.GetAcbTypeName(type7.AcbType)}, {type7.CueId})";
+                    return $"Sound ({ValuesDictionary.BSA.AcbType.GetName(type7.AcbType, type7.AcbType.ToString())}, {type7.CueId})";
                 case BSA_Type8 type8:
-                    return $"Post Effect ({type8.I_00}, {type8.I_02})";
+                    return $"Post Effect ({type8.BpeIndex}, {type8.AttachmentSelector})";
                 case BSA_Type9 type9:
                     return $"Projectile Health Adjustment ({type9.HealthValue:0.###})";
                 case BSA_Type10 type10:
@@ -1793,7 +1770,7 @@ namespace Xv2CoreLib.BSA
                 case BSA_Type11 type11:
                     return $"Effect Property Control ({type11.SkillType}, {type11.SkillID}, {type11.EffectID})";
                 case BSA_Type12 type12:
-                    return $"Send Projectile Signal ({ValuesDictionary.BSA.GetEepkTypeName(type12.EepkType)}, {type12.SkillID}, {type12.I_12})";
+                    return $"Send Projectile Signal ({ValuesDictionary.BSA.EepkType.GetName(type12.EepkType, type12.EepkType.ToString())}, {type12.SkillID}, {type12.I_12})";
                 case BSA_Type13 type13:
                     return $"Projectile Protection ({GetProtectionStateName(type13.I_00)}, {type13.F_04:0.###}, {type13.I_12:0.###})";
                 case BSA_Type14 type14:

@@ -320,8 +320,8 @@ namespace Xv2CoreLib.BSA_XV1
                         F_36 = BitConverter.ToSingle(rawBytes, offset + 36),
                         F_40 = BitConverter.ToSingle(rawBytes, offset + 40),
                         F_44 = BitConverter.ToSingle(rawBytes, offset + 44),
-                        HitCountControl = BitConverter.ToUInt16(rawBytes, offset + 48),
-                        I_50 = BitConverter.ToUInt16(rawBytes, offset + 50),
+                        HitAmount = BitConverter.ToUInt16(rawBytes, offset + 48),
+                        HitboxPriority = BitConverter.ToUInt16(rawBytes, offset + 50),
                         I_52 = BitConverter.ToUInt16(rawBytes, offset + 52),
                         I_54 = BitConverter.ToUInt16(rawBytes, offset + 54),
                         I_56 = BitConverter.ToUInt16(rawBytes, offset + 56),
@@ -399,7 +399,7 @@ namespace Xv2CoreLib.BSA_XV1
                         EepkType = (BSA.EepkType)BitConverter.ToUInt16(rawBytes, offset + 0),
                         SkillID = BitConverter.ToUInt16(rawBytes, offset + 2),
                         EffectID = BitConverter.ToUInt16(rawBytes, offset + 4),
-                        I_06 = BitConverter.ToUInt16(rawBytes, offset + 6),
+                        AttachmentSelector = BitConverter.ToUInt16(rawBytes, offset + 6),
                         I_08 = (BSA.Switch)BitConverter.ToUInt16(rawBytes, offset + 8),
                         I_10 = BitConverter.ToUInt16(rawBytes, offset + 10),
                         F_12 = BitConverter.ToSingle(rawBytes, offset + 12),
@@ -460,8 +460,8 @@ namespace Xv2CoreLib.BSA_XV1
                 {
                     Type.Add(new BSA.BSA_Type8()
                     {
-                        I_00 = BitConverter.ToUInt16(rawBytes, offset + 0),
-                        I_02 = BitConverter.ToUInt16(rawBytes, offset + 2),
+                        BpeIndex = BitConverter.ToUInt16(rawBytes, offset + 0),
+                        AttachmentSelector = BitConverter.ToUInt16(rawBytes, offset + 2),
                         I_04 = BitConverter.ToInt32(rawBytes, offset + 4),
                         I_08 = BitConverter.ToInt32(rawBytes, offset + 8),
                         F_12 = BitConverter.ToSingle(rawBytes, offset + 12),

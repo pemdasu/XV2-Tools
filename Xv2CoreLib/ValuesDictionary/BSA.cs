@@ -4,10 +4,9 @@ using Xv2CoreLib.CUS;
 
 namespace Xv2CoreLib.ValuesDictionary
 {
-    // BSA numbers EepkType and AcbType differently to BAC, so these cannot be shared with ValuesDictionary.BAC.
-    // BSA has no AwokenSkill = 12, and BSA AcbType 3 is Skill_SE while BAC AcbType 3 is Character_VOX.
+    // BSA numbers AcbType differently to BAC: BSA AcbType 3 is Skill_SE while BAC AcbType 3 is Character_VOX.
     // EepkType 3 is named AwokenSkill for serialization only. It means the skill that is currently loaded,
-    // not an awoken skill, so it is shown as Any Skill. The real awoken skill is BAC EepkType 12.
+    // not an awoken skill, so it is shown as Any Skill. The real awoken skill is EepkType 12.
     public static class BSA
     {
         public static void AddMissing(BSA_File bsaFile)
@@ -33,22 +32,22 @@ namespace Xv2CoreLib.ValuesDictionary
                                 break;
                             case BSA_Type6 effect:
                                 AddUnknown(EepkType, effect.EepkType);
-                                AddUnknown(ProjectileEffectAttachment, effect.I_06);
+                                AddUnknown(ProjectileEffectAttachment, effect.AttachmentSelector);
                                 AddUnknown(Switch, effect.I_08);
                                 break;
                             case BSA_Type7 sound:
                                 AddUnknown(AcbType, sound.AcbType);
                                 break;
                             case BSA_Type8 postEffect:
-                                AddUnknown(BAC.ScreenEffectIds, postEffect.I_00);
-                                AddUnknown(ProjectileEffectAttachment, postEffect.I_02);
+                                AddUnknown(BAC.ScreenEffectIds, postEffect.BpeIndex);
+                                AddUnknown(ProjectileEffectAttachment, postEffect.AttachmentSelector);
                                 break;
                             case BSA_Type10 upgrade:
                                 AddUnknown(CusSkillType, upgrade.SkillType);
                                 AddUnknown(SkillUpgradeOperation, upgrade.UpgradeOperation);
                                 break;
                             case BSA_Type11 propertyControl:
-                                AddUnknown(EepkTypeById, propertyControl.SkillType);
+                                AddUnknown(BAC.EepkType, propertyControl.SkillType);
                                 break;
                             case BSA_Type12 signal:
                                 AddUnknown(EepkType, signal.EepkType);
@@ -158,21 +157,7 @@ namespace Xv2CoreLib.ValuesDictionary
             { Xv2CoreLib.BSA.EepkType.EvasiveSkill, "Evasive Skill" },
             { Xv2CoreLib.BSA.EepkType.KiBlastSkill, "Ki Blast Skill" },
             { Xv2CoreLib.BSA.EepkType.Stage, "Stage" },
-            { Xv2CoreLib.BSA.EepkType.AwokenSkillGroup, "Awoken Skill" }
-        };
-
-        public static Dictionary<ushort, string> EepkTypeById { get; private set; } = new Dictionary<ushort, string>()
-        {
-            { 0, "Common" },
-            { 1, "Stage BG" },
-            { 2, "Character" },
-            { 3, "Any Skill" },
-            { 5, "Super Skill" },
-            { 6, "Ultimate Skill" },
-            { 7, "Evasive Skill" },
-            { 9, "Ki Blast Skill" },
-            { 11, "Stage" },
-            { 12, "Awoken Skill" }
+            { Xv2CoreLib.BSA.EepkType.NEW_AwokenSkill, "Awoken Skill" }
         };
 
         public static Dictionary<uint, string> CommonEepkType { get; private set; } = new Dictionary<uint, string>()
@@ -203,16 +188,6 @@ namespace Xv2CoreLib.ValuesDictionary
             { 5, "NULL_3" },
             { ushort.MaxValue, "No attachment" }
         };
-
-        public static string GetEepkTypeName(Xv2CoreLib.BSA.EepkType type)
-        {
-            return EepkType.TryGetValue(type, out string name) ? name : type.ToString();
-        }
-
-        public static string GetAcbTypeName(Xv2CoreLib.BSA.AcbType type)
-        {
-            return AcbType.TryGetValue(type, out string name) ? name : type.ToString();
-        }
 
         public static Dictionary<Switch, string> Switch { get; private set; } = new Dictionary<Switch, string>()
         {

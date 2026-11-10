@@ -479,8 +479,8 @@ namespace Xv2CoreLib.BSA
                     bytes.AddRange(BitConverter.GetBytes(type[i].F_36));
                     bytes.AddRange(BitConverter.GetBytes(type[i].F_40));
                     bytes.AddRange(BitConverter.GetBytes(type[i].F_44));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].HitCountControl));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_50));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].HitAmount));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].HitboxPriority));
                     bytes.AddRange(BitConverter.GetBytes(type[i].I_52));
                     bytes.AddRange(BitConverter.GetBytes(type[i].I_54));
                     bytes.AddRange(BitConverter.GetBytes(type[i].I_56));
@@ -556,7 +556,7 @@ namespace Xv2CoreLib.BSA
                     bytes.AddRange(BitConverter.GetBytes((ushort)type[i].EepkType));
                     bytes.AddRange(BitConverter.GetBytes(type[i].SkillID));
                     bytes.AddRange(BitConverter.GetBytes(type[i].EffectID));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_06));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].AttachmentSelector));
                     bytes.AddRange(BitConverter.GetBytes((ushort)type[i].I_08));
                     bytes.AddRange(BitConverter.GetBytes(type[i].I_10));
                     bytes.AddRange(BitConverter.GetBytes(type[i].F_12));
@@ -615,8 +615,8 @@ namespace Xv2CoreLib.BSA
 
                 for (int i = 0; i < type.Count(); i++)
                 {
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_00));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_02));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].BpeIndex));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].AttachmentSelector));
                     bytes.AddRange(BitConverter.GetBytes(type[i].I_04));
                     bytes.AddRange(BitConverter.GetBytes(type[i].I_08));
                     bytes.AddRange(BitConverter.GetBytes(type[i].F_12));
@@ -690,7 +690,7 @@ namespace Xv2CoreLib.BSA
                 bytes.AddRange(BitConverter.GetBytes(type[i].SkillType));
                 bytes.AddRange(BitConverter.GetBytes(type[i].EffectID));
                 bytes.AddRange(BitConverter.GetBytes(type[i].FunctionDuration));
-                bytes.AddRange(BitConverter.GetBytes(type[i].Function));
+                bytes.AddRange(BitConverter.GetBytes(type[i].FunctionFlags));
                 bytes.AddRange(BitConverter.GetBytes(type[i].I_10));
                 bytes.AddRange(BitConverter.GetBytes(type[i].I_12));
                 bytes.AddRange(BitConverter.GetBytes(type[i].I_14));
@@ -797,11 +797,11 @@ namespace Xv2CoreLib.BSA
                     bytes.AddRange(BitConverter.GetBytes(type[i].SkillID));
                     bytes.AddRange(BitConverter.GetBytes(type[i].EffectID));
                     bytes.AddRange(BitConverter.GetBytes(type[i].F_60));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_64));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].TargetEffectPositionY));
                     bytes.AddRange(BitConverter.GetBytes(type[i].F_68));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_72));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_76));
-                    bytes.AddRange(BitConverter.GetBytes(type[i].I_80));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].TargetEffectRotationX));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].TargetEffectRotationY));
+                    bytes.AddRange(BitConverter.GetBytes(type[i].TargetEffectRotationZ));
                     bytes.AddRange(BitConverter.GetBytes(type[i].TargetEffectFlags));
                 }
 
