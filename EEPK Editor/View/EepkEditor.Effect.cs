@@ -518,6 +518,8 @@ namespace EEPK_Organiser.View
         {
             if (SelectedEffectPart != null)
             {
+                if (AssetContainerView.WarnIfMissing(SelectedEffectPart.AssetRef.HasMissingFile, "opened")) return;
+
                 switch (SelectedEffectPart.AssetType)
                 {
                     case AssetType.PBIND:

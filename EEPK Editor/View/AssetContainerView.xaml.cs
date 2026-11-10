@@ -396,6 +396,9 @@ namespace EEPK_Organiser.View
                     return;
                 }
 
+                if (WarnIfMissing(newAsset[0].HasMissingFile, "pasted"))
+                    return;
+
                 if (MessagePrompt.Show(string.Format("The asset \"{0}\" will be replaced with a copy of \"{1}\".\n\nDo you want to continue?", SelectedAsset.FileNamesPreview, newAsset[0].FileNamesPreview), "Replace", MessagePromptButtons.YesNo, MessagePromptIcon.Question) == MessagePromptResult.No)
                 {
                     return;
@@ -465,6 +468,7 @@ namespace EEPK_Organiser.View
         private void AssetOpenEditor()
         {
             if (AssetType == AssetType.EMO || AssetType == AssetType.LIGHT) return;
+            if (WarnIfMissing(SelectedAsset.HasMissingFile, "opened")) return;
 
             switch (AssetType)
             {
@@ -487,6 +491,8 @@ namespace EEPK_Organiser.View
 
             if (SelectedAsset != null)
             {
+                if (WarnIfMissing(SelectedAsset.HasMissingFile, "extracted")) return;
+
                 byte[] bytes;
                 string filter;
 
@@ -534,6 +540,14 @@ namespace EEPK_Organiser.View
             return CustomClipboard.ContainsData(ClipboardDataTypes.GetAssetFormat(AssetType));
         }
 
+        internal static bool WarnIfMissing(bool isMissing, string action)
+        {
+            if (isMissing)
+                MessagePrompt.Show($"The file is missing, so it cannot be {action}.", "Missing File", MessagePromptButtons.OK, MessagePromptIcon.Warning);
+
+            return isMissing;
+        }
+
         //Helpers
         private void AssetOpenRecolorDialog(bool hueSet)
         {
@@ -554,6 +568,8 @@ namespace EEPK_Organiser.View
         {
             if (SelectedAssets != null)
             {
+                if (WarnIfMissing(SelectedAssets.Any(x => x.HasMissingFile), "changed")) return;
+
                 List<IUndoRedo> undos = new List<IUndoRedo>();
 
                 foreach (var asset in SelectedAssets)
@@ -576,6 +592,8 @@ namespace EEPK_Organiser.View
         {
             if (SelectedAssets != null)
             {
+                if (WarnIfMissing(SelectedAssets.Any(x => x.HasMissingFile), "changed")) return;
+
                 List<IUndoRedo> undos = new List<IUndoRedo>();
 
                 foreach (var asset in SelectedAssets)
@@ -605,6 +623,8 @@ namespace EEPK_Organiser.View
         [RelayCommand(CanExecute = nameof(IsTbindSelected))]
         private void AssetTbindScale()
         {
+            if (WarnIfMissing(SelectedAsset.HasMissingFile, "scaled")) return;
+
             float currentScale = SelectedAsset.Files[0].EtrFile.GetAverageScale();
             NumericInput inputForm = new NumericInput("ETR Scale", "Scale Factor", currentScale, 0, 50, 0.01);
             inputForm.ShowDialog();
@@ -873,25 +893,47 @@ namespace EEPK_Organiser.View
                     string newFileName = AssetContainer.GetUnusedName(originalNewFileName); //To prevent duplicates
 
                     object oldFile;
+                    List<IUndoRedo> undos = new List<IUndoRedo>();
 
+                    //Fully decompiled EMO and EMA data is read from EmoFile and EmaFile, so a change to Bytes alone leaves the file unchanged or still missing.
                     switch (SelectedEmoFile.fileType)
                     {
                         case EffectFile.FileType.EMM:
                             oldFile = SelectedEmoFile.EmmFile;
                             SelectedEmoFile.EmmFile = EMM_File.LoadEmm(bytes);
-                            UndoManager.Instance.AddUndo(new UndoableProperty<EffectFile>(nameof(EffectFile.EmmFile), SelectedEmoFile, oldFile, SelectedEmoFile.EmmFile, "Replace File (EMO)"));
+                            undos.Add(new UndoableProperty<EffectFile>(nameof(EffectFile.EmmFile), SelectedEmoFile, oldFile, SelectedEmoFile.EmmFile));
                             break;
                         case EffectFile.FileType.EMB:
                             oldFile = SelectedEmoFile.EmbFile;
                             SelectedEmoFile.EmbFile = EMB_TextureFile.Load(bytes);
-                            UndoManager.Instance.AddUndo(new UndoableProperty<EffectFile>(nameof(EffectFile.EmbFile), SelectedEmoFile, oldFile, SelectedEmoFile.EmbFile, "Replace File (EMO)"));
+                            undos.Add(new UndoableProperty<EffectFile>(nameof(EffectFile.EmbFile), SelectedEmoFile, oldFile, SelectedEmoFile.EmbFile));
+                            break;
+                        case EffectFile.FileType.EMO when EepkLoadSettings.FullDecompile:
+                            oldFile = SelectedEmoFile.EmoFile;
+                            SelectedEmoFile.EmoFile = EMO_File.Load(bytes);
+                            undos.Add(new UndoableProperty<EffectFile>(nameof(EffectFile.EmoFile), SelectedEmoFile, oldFile, SelectedEmoFile.EmoFile));
+                            break;
+                        case EffectFile.FileType.EMA when EepkLoadSettings.FullDecompile:
+                            oldFile = SelectedEmoFile.EmaFile;
+                            SelectedEmoFile.EmaFile = EMA_File.Load(bytes);
+                            undos.Add(new UndoableProperty<EffectFile>(nameof(EffectFile.EmaFile), SelectedEmoFile, oldFile, SelectedEmoFile.EmaFile));
                             break;
                         default:
                             oldFile = SelectedEmoFile.Bytes;
                             SelectedEmoFile.Bytes = bytes;
-                            UndoManager.Instance.AddUndo(new UndoableProperty<EffectFile>(nameof(EffectFile.Bytes), SelectedEmoFile, oldFile, SelectedEmoFile.Bytes, "Replace File (EMO)"));
+                            undos.Add(new UndoableProperty<EffectFile>(nameof(EffectFile.Bytes), SelectedEmoFile, oldFile, SelectedEmoFile.Bytes));
                             break;
                     }
+
+                    Asset parentAsset = AssetContainer.GetAssetByFileInstance(SelectedEmoFile);
+
+                    if (parentAsset != null)
+                    {
+                        undos.Add(new UndoActionDelegate(parentAsset, nameof(parentAsset.RefreshNamePreview), true));
+                        parentAsset.RefreshNamePreview();
+                    }
+
+                    UndoManager.Instance.AddCompositeUndo(undos, "Replace File (EMO)");
 
                     if (MessagePrompt.Show("Do you want to keep the old file name?", "Keep Name?", MessagePromptButtons.YesNo, MessagePromptIcon.Question) == MessagePromptResult.No)
                     {
@@ -942,6 +984,8 @@ namespace EEPK_Organiser.View
         {
             if (SelectedEmoFile != null)
             {
+                if (WarnIfMissing(SelectedEmoFile.IsMissing, "extracted")) return;
+
                 SaveFileDialog saveDialog = new SaveFileDialog();
                 saveDialog.Title = "Extract file...";
                 saveDialog.AddExtension = false;
@@ -980,6 +1024,8 @@ namespace EEPK_Organiser.View
         {
             if (selectedFile != null)
             {
+                if (WarnIfMissing(selectedFile.IsMissing, "opened")) return;
+
                 bool focus = false;
                 Window window = null;
 

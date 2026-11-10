@@ -123,12 +123,13 @@ namespace EEPK_Organiser.View
 
                                         try
                                         {
+                                            //A missing file has no data, so it has no materials or textures to bring along.
                                             switch (type)
                                             {
-                                                case AssetType.PBIND:
+                                                case AssetType.PBIND when !newFile.IsMissing:
                                                     container.AddPbindDependencies(newFile.EmpFile, undos);
                                                     break;
-                                                case AssetType.TBIND:
+                                                case AssetType.TBIND when !newFile.IsMissing:
                                                     container.AddTbindDependencies(newFile.EtrFile, undos);
                                                     break;
                                             }

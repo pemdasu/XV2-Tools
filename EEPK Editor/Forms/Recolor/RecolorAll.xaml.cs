@@ -388,7 +388,7 @@ namespace EEPK_Organiser.Forms
                 {
                     materials.Add(etrNode.MaterialRef);
                 }
-                else if (recolorItem is Asset asset)
+                else if (recolorItem is Asset asset && !asset.HasMissingFile)
                 {
                     if (asset.AssetType == AssetType.PBIND)
                         materials.AddRange(asset.Files[0].EmpFile.GetUsedMaterials());

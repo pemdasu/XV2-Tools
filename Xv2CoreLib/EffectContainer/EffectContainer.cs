@@ -134,7 +134,7 @@ namespace Xv2CoreLib.EffectContainer
         }
         public bool CanSave => Path.IsPathRooted(Directory);
         //SDBH arcade EEPKs have version 1 in the header
-        private bool IsSdbh => Version == VersionEnum.SDBH || Version == (VersionEnum)1;
+        public bool IsSdbh => Version == VersionEnum.SDBH || Version == (VersionEnum)1;
         public string FullFilePath
         {
             get
@@ -4065,6 +4065,7 @@ namespace Xv2CoreLib.EffectContainer
                 return Files.Count > 0 ? Files[0].FullFileName : "[No Files]";
             }
         }
+        public bool HasMissingFile => Files.Any(x => x.IsMissing);
         public string FileNamePreviewWithAssetType
         {
             get
@@ -4244,6 +4245,7 @@ namespace Xv2CoreLib.EffectContainer
                 undos.Add(new UndoableListRemove<EffectFile>(Files, file));
 
             NotifyPropertyChanged(nameof(FileNamesPreview));
+            NotifyPropertyChanged(nameof(HasMissingFile));
         }
 
         public bool HasFileType(EffectFile.FileType type)
@@ -4256,6 +4258,10 @@ namespace Xv2CoreLib.EffectContainer
             NotifyPropertyChanged(nameof(FileNamesPreview));
             NotifyPropertyChanged(nameof(FileNamesPreviewWithExtension));
             NotifyPropertyChanged(nameof(FileNamePreviewWithAssetType));
+            NotifyPropertyChanged(nameof(HasMissingFile));
+
+            foreach (EffectFile file in Files)
+                file.NotifyPropertyChanged(nameof(EffectFile.IsMissing));
         }
 
         /// <summary>
@@ -4473,7 +4479,7 @@ namespace Xv2CoreLib.EffectContainer
         [field: NonSerialized]
         public event PropertyChangedEventHandler PropertyChanged;
 
-        private void NotifyPropertyChanged(String propertyName = "")
+        internal void NotifyPropertyChanged(String propertyName = "")
         {
             if (PropertyChanged != null)
             {
@@ -4697,6 +4703,8 @@ namespace Xv2CoreLib.EffectContainer
                 newFile.Textures[i].TextureRef = oldFile.Textures[i].TextureRef;
             }
         }
+
+        public bool IsMissing => !HasValidData();
 
         public bool HasValidData()
         {

@@ -67,11 +67,11 @@ namespace EEPK_Organiser
             }
             set
             {
-                if (EepkFile != null)
+                if (EepkFile != null && !IsArcadeVersion)
                 {
                     EepkFile.Version = Xv2CoreLib.EMP_NEW.VersionEnum.DBXV2;
-                    UpdateSelectedVersion();
                 }
+                UpdateSelectedVersion();
             }
         }
         public bool IsVerSDBH
@@ -79,17 +79,19 @@ namespace EEPK_Organiser
             get
             {
                 if (EepkFile == null) return false;
-                return (EepkFile.Version == Xv2CoreLib.EMP_NEW.VersionEnum.SDBH);
+                return EepkFile.IsSdbh;
             }
             set
             {
-                if (EepkFile != null)
+                if (EepkFile != null && !IsArcadeVersion)
                 {
                     EepkFile.Version = Xv2CoreLib.EMP_NEW.VersionEnum.SDBH;
-                    UpdateSelectedVersion();
                 }
+                UpdateSelectedVersion();
             }
         }
+        //Arcade EEPKs (version 1) keep the XV2 EMP layout, so a change to 37632 breaks their EMPs.
+        private bool IsArcadeVersion => EepkFile?.Version == (Xv2CoreLib.EMP_NEW.VersionEnum)1;
 
         //GameInterface
         public bool CanLoadFromGame
