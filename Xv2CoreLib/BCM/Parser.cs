@@ -168,7 +168,7 @@ namespace Xv2CoreLib.BCM
                 ButtonInput = (ButtonInput)BitConverter.ToUInt32(rawBytes, offset + 8),
                 HoldDownConditions = BitConverter.ToUInt32(rawBytes, offset + 12),
                 PriorityLayer = BitConverter.ToUInt16(rawBytes, offset + 16),
-                I_18 = rawBytes[offset + 18],
+                OpponentSize = rawBytes[offset + 18],
                 I_19 = rawBytes[offset + 19],
                 MinimumLoopDuration = BitConverter.ToUInt16(rawBytes, offset + 20),
                 MaximumLoopDuration = BitConverter.ToUInt16(rawBytes, offset + 22),

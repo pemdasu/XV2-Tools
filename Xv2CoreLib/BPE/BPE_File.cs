@@ -10,62 +10,27 @@ using YAXLib;
 
 namespace Xv2CoreLib.BPE
 {
-    /// <summary>
-    /// The 0 to 1 color of the keyframe types that have one.
-    /// </summary>
     public static class BpeColors
     {
-        /// <summary>
-        /// The red, green and blue field names of a keyframe, or null when its type has no color.
-        /// </summary>
-        public static string[] GetColorFields(object keyframe)
+        public static void AccumulateUsedColors(float r, float g, float b, Xv2ColorAccumulator accumulator)
         {
-            switch (keyframe)
-            {
-                case BPE_Type2 _: return new[] { nameof(BPE_Type2.F_28), nameof(BPE_Type2.F_32), nameof(BPE_Type2.F_36) };
-                case BPE_Type6 _: return new[] { nameof(BPE_Type6.F_08), nameof(BPE_Type6.F_12), nameof(BPE_Type6.F_16) };
-                case BPE_Type8 _: return new[] { nameof(BPE_Type8.F_12), nameof(BPE_Type8.F_16), nameof(BPE_Type8.F_20) };
-                case BPE_Type9 _: return new[] { nameof(BPE_Type9.F_20), nameof(BPE_Type9.F_24), nameof(BPE_Type9.F_28) };
-                default: return null;
-            }
-        }
-
-        public static Xv2Color GetColor(object keyframe)
-        {
-            float[] values = GetColorFields(keyframe).Select(field => (float)keyframe.GetType().GetProperty(field).GetValue(keyframe)).ToArray();
-            return new Xv2Color(values[0], values[1], values[2]);
-        }
-
-        public static void AccumulateUsedColors(object keyframe, Xv2ColorAccumulator accumulator)
-        {
-            Xv2Color color = GetColor(keyframe);
+            Xv2Color color = new Xv2Color(r, g, b);
 
             if (!color.IsWhiteOrBlack)
                 accumulator.AddColor(color);
         }
 
         /// <summary>
-        /// Shifts the hue, saturation and lightness of the keyframe color, or sets its hue for a hue set. White and black stay the same.
+        /// Shifts the hue, saturation and lightness of the color, or sets its hue for a hue set. Returns false for white and black, which stay the same.
         /// </summary>
-        public static Task ChangeHue(object keyframe, HueAdjustmentInput input)
+        public static bool TryChangeHue(float r, float g, float b, HueAdjustmentInput input, out Xv2Color newColor)
         {
-            Xv2Color color = GetColor(keyframe);
-            if (color.IsWhiteOrBlack) return Task.CompletedTask;
+            Xv2Color color = new Xv2Color(r, g, b);
+            newColor = color;
+            if (color.IsWhiteOrBlack) return false;
 
-            Xv2Color newColor = input.HueSet ? color.ApplyHueSet((int)input.Hue, input.Variance) : color.ApplyHueAdjustment((int)input.Hue, (float)input.Saturation, (float)input.Lightness);
-            string[] fields = GetColorFields(keyframe);
-            float[] newValues = { newColor.R, newColor.G, newColor.B };
-
-            for (int i = 0; i < fields.Length; i++)
-            {
-                var property = keyframe.GetType().GetProperty(fields[i]);
-                float oldValue = (float)property.GetValue(keyframe);
-                float newValue = newValues[i];
-                property.SetValue(keyframe, newValue);
-                input.Undos.Add(new UndoablePropertyGeneric(fields[i], keyframe, oldValue, newValue));
-            }
-
-            return Task.CompletedTask;
+            newColor = input.HueSet ? color.ApplyHueSet((int)input.Hue, input.Variance) : color.ApplyHueAdjustment((int)input.Hue, (float)input.Saturation, (float)input.Lightness);
+            return true;
         }
     }
 
@@ -219,7 +184,24 @@ namespace Xv2CoreLib.BPE
         [YAXCollection(YAXCollectionSerializationTypes.RecursiveWithNoContainingElement, EachElementName = "BodyOutline")]
         [YAXDontSerializeIfNull]
         public List<BPE_Type9> Type9 { get; set; }
+        [YAXCollection(YAXCollectionSerializationTypes.RecursiveWithNoContainingElement, EachElementName = "Fog")]
+        [YAXDontSerializeIfNull]
         public List<BPE_Type10> Type10 { get; set; }
+
+        // Reads old XML, which wrapped the fog list in a Type10 element. Delete once no XML saved before the
+        // Fog element change is expected to load.
+        [YAXSerializeAs("Type10")]
+        [YAXDontSerializeIfNull]
+        [YAXErrorIfMissed(YAXExceptionTypes.Ignore)]
+        public List<BPE_Type10> LegacyType10
+        {
+            get => null;
+            set
+            {
+                if (value?.Count > 0)
+                    Type10 = value;
+            }
+        }
 
 
     }
@@ -259,9 +241,22 @@ namespace Xv2CoreLib.BPE
     [YAXSerializeAs("BPE_Type2")]
     public class BPE_Type2 : IHueAdjustment
     {
-        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(this, accumulator);
+        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(F_28, F_32, F_36, accumulator);
 
-        public Task ApplyHueAdjustment(HueAdjustmentInput input) => BpeColors.ChangeHue(this, input);
+        public Task ApplyHueAdjustment(HueAdjustmentInput input)
+        {
+            if (BpeColors.TryChangeHue(F_28, F_32, F_36, input, out Xv2Color color))
+            {
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_28), this, F_28, color.R));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_32), this, F_32, color.G));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_36), this, F_36, color.B));
+                F_28 = color.R;
+                F_32 = color.G;
+                F_36 = color.B;
+            }
+
+            return Task.CompletedTask;
+        }
 
         [YAXAttributeFor("Start_Time")]
         [YAXSerializeAs("value")]
@@ -408,9 +403,22 @@ namespace Xv2CoreLib.BPE
     [YAXSerializeAs("Zoom")]
     public class BPE_Type6 : IHueAdjustment
     {
-        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(this, accumulator);
+        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(F_08, F_12, F_16, accumulator);
 
-        public Task ApplyHueAdjustment(HueAdjustmentInput input) => BpeColors.ChangeHue(this, input);
+        public Task ApplyHueAdjustment(HueAdjustmentInput input)
+        {
+            if (BpeColors.TryChangeHue(F_08, F_12, F_16, input, out Xv2Color color))
+            {
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_08), this, F_08, color.R));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_12), this, F_12, color.G));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_16), this, F_16, color.B));
+                F_08 = color.R;
+                F_12 = color.G;
+                F_16 = color.B;
+            }
+
+            return Task.CompletedTask;
+        }
 
         [YAXAttributeFor("Start_Time")]
         [YAXSerializeAs("value")]
@@ -476,9 +484,22 @@ namespace Xv2CoreLib.BPE
     [YAXSerializeAs("Hue")]
     public class BPE_Type8 : IHueAdjustment
     {
-        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(this, accumulator);
+        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(F_12, F_16, F_20, accumulator);
 
-        public Task ApplyHueAdjustment(HueAdjustmentInput input) => BpeColors.ChangeHue(this, input);
+        public Task ApplyHueAdjustment(HueAdjustmentInput input)
+        {
+            if (BpeColors.TryChangeHue(F_12, F_16, F_20, input, out Xv2Color color))
+            {
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_12), this, F_12, color.R));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_16), this, F_16, color.G));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_20), this, F_20, color.B));
+                F_12 = color.R;
+                F_16 = color.G;
+                F_20 = color.B;
+            }
+
+            return Task.CompletedTask;
+        }
 
         [YAXAttributeFor("Start_Time")]
         [YAXSerializeAs("value")]
@@ -510,9 +531,22 @@ namespace Xv2CoreLib.BPE
     [YAXSerializeAs("BodyOutline")]
     public class BPE_Type9 : IHueAdjustment
     {
-        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(this, accumulator);
+        public void AccumulateUsedColors(Xv2ColorAccumulator accumulator) => BpeColors.AccumulateUsedColors(F_20, F_24, F_28, accumulator);
 
-        public Task ApplyHueAdjustment(HueAdjustmentInput input) => BpeColors.ChangeHue(this, input);
+        public Task ApplyHueAdjustment(HueAdjustmentInput input)
+        {
+            if (BpeColors.TryChangeHue(F_20, F_24, F_28, input, out Xv2Color color))
+            {
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_20), this, F_20, color.R));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_24), this, F_24, color.G));
+                input.Undos.Add(new UndoablePropertyGeneric(nameof(F_28), this, F_28, color.B));
+                F_20 = color.R;
+                F_24 = color.G;
+                F_28 = color.B;
+            }
+
+            return Task.CompletedTask;
+        }
 
         [YAXAttributeFor("Start_Time")]
         [YAXSerializeAs("value")]
@@ -579,11 +613,11 @@ namespace Xv2CoreLib.BPE
         [YAXAttributeFor("FogDistance")]
         [YAXSerializeAs("Near")]
         [YAXFormat("0.0###########")]
-        public float F_20 { get; set; }
+        public float FogDistanceNear { get; set; }
         [YAXAttributeFor("FogDistance")]
         [YAXSerializeAs("Far")]
         [YAXFormat("0.0###########")]
-        public float F_24 { get; set; }
+        public float FogDistanceFar { get; set; }
         [YAXAttributeFor("F_28")]
         [YAXSerializeAs("value")]
         [YAXFormat("0.0###########")]
@@ -591,7 +625,7 @@ namespace Xv2CoreLib.BPE
         [YAXAttributeFor("FogCurve")]
         [YAXSerializeAs("value")]
         [YAXFormat("0.0###########")]
-        public float F_32 { get; set; }
+        public float FogCurve { get; set; }
         [YAXAttributeFor("I_36")]
         [YAXSerializeAs("value")]
         public uint I_36 { get; set; }
@@ -600,10 +634,10 @@ namespace Xv2CoreLib.BPE
         public uint I_40 { get; set; }
         [YAXAttributeFor("FogColor")]
         [YAXSerializeAs("ARGB")]
-        public uint I_44 { get; set; }
+        public uint FogColor { get; set; }
         [YAXAttributeFor("AddColor")]
         [YAXSerializeAs("ARGB")]
-        public uint I_48 { get; set; }
+        public uint AddColor { get; set; }
     }
 
 }

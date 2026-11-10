@@ -354,14 +354,14 @@ namespace Xv2CoreLib.BPE
                 bytes.AddRange(BitConverter.GetBytes(type[i].F_08));
                 bytes.AddRange(BitConverter.GetBytes(type[i].F_12));
                 bytes.AddRange(BitConverter.GetBytes(type[i].F_16));
-                bytes.AddRange(BitConverter.GetBytes(type[i].F_20));
-                bytes.AddRange(BitConverter.GetBytes(type[i].F_24));
+                bytes.AddRange(BitConverter.GetBytes(type[i].FogDistanceNear));
+                bytes.AddRange(BitConverter.GetBytes(type[i].FogDistanceFar));
                 bytes.AddRange(BitConverter.GetBytes(type[i].F_28));
-                bytes.AddRange(BitConverter.GetBytes(type[i].F_32));
+                bytes.AddRange(BitConverter.GetBytes(type[i].FogCurve));
                 bytes.AddRange(BitConverter.GetBytes(type[i].I_36));
                 bytes.AddRange(BitConverter.GetBytes(type[i].I_40));
-                bytes.AddRange(BitConverter.GetBytes(type[i].I_44));
-                bytes.AddRange(BitConverter.GetBytes(type[i].I_48));
+                bytes.AddRange(BitConverter.GetBytes(type[i].FogColor));
+                bytes.AddRange(BitConverter.GetBytes(type[i].AddColor));
             }
         }
 

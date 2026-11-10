@@ -672,7 +672,7 @@ namespace Xv2CoreLib.BCM
                        entry.ButtonInput == otherEntry.ButtonInput &&
                        entry.HoldDownConditions == otherEntry.HoldDownConditions &&
                        entry.PriorityLayer == otherEntry.PriorityLayer &&
-                       entry.I_18 == otherEntry.I_18 &&
+                       entry.OpponentSize == otherEntry.OpponentSize &&
                        entry.I_19 == otherEntry.I_19 &&
                        entry.MinimumLoopDuration == otherEntry.MinimumLoopDuration &&
                        entry.MaximumLoopDuration == otherEntry.MaximumLoopDuration &&
@@ -723,7 +723,7 @@ namespace Xv2CoreLib.BCM
                     hash = (hash * 31) + entry.ButtonInput.GetHashCode();
                     hash = (hash * 31) + entry.HoldDownConditions.GetHashCode();
                     hash = (hash * 31) + entry.PriorityLayer.GetHashCode();
-                    hash = (hash * 31) + entry.I_18.GetHashCode();
+                    hash = (hash * 31) + entry.OpponentSize.GetHashCode();
                     hash = (hash * 31) + entry.I_19.GetHashCode();
                     hash = (hash * 31) + entry.MinimumLoopDuration.GetHashCode();
                     hash = (hash * 31) + entry.MaximumLoopDuration.GetHashCode();
@@ -796,7 +796,7 @@ namespace Xv2CoreLib.BCM
         [YAXAltAliases("OpponentSizeConditions/value:int2")]
         [YAXAttributeFor("I_18")]
         [YAXSerializeAs("value")]
-        public byte I_18 { get; set; }
+        public byte OpponentSize { get; set; }
         [YAXAltAliases("OpponentSizeConditions/value:int3")]
         [YAXAttributeFor("I_19")]
         [YAXSerializeAs("value")]
@@ -918,7 +918,7 @@ namespace Xv2CoreLib.BCM
                 I_108 = I_108,
                 HoldDownConditions = HoldDownConditions,
                 PriorityLayer = PriorityLayer,
-                I_18 = I_18,
+                OpponentSize = OpponentSize,
                 I_19 = I_19,
                 MinimumLoopDuration = MinimumLoopDuration,
                 MaximumLoopDuration = MaximumLoopDuration,
@@ -953,7 +953,7 @@ namespace Xv2CoreLib.BCM
         {
             if (I_00 == entry.I_00 && DirectionalInput == entry.DirectionalInput &&
                 HoldDownConditions == entry.HoldDownConditions && PriorityLayer == entry.PriorityLayer &&
-                I_18 == entry.I_18 && I_19 == entry.I_19 &&
+                OpponentSize == entry.OpponentSize && I_19 == entry.I_19 &&
                 MinimumLoopDuration == entry.MinimumLoopDuration && MaximumLoopDuration == entry.MaximumLoopDuration &&
                 PrimaryActivatorConditions == entry.PrimaryActivatorConditions && ActivatorState == entry.ActivatorState &&
                 BacEntryPrimary == entry.BacEntryPrimary && BacEntryCharge == entry.BacEntryCharge &&
@@ -985,7 +985,7 @@ namespace Xv2CoreLib.BCM
                 hash = 31 * hash + ButtonInput.GetHashCode();
                 hash = 31 * hash + HoldDownConditions.GetHashCode();
                 hash = 31 * hash + PriorityLayer.GetHashCode();
-                hash = 31 * hash + I_18.GetHashCode();
+                hash = 31 * hash + OpponentSize.GetHashCode();
                 hash = 31 * hash + I_19.GetHashCode();
                 hash = 31 * hash + PrimaryActivatorConditions.GetHashCode();
                 hash = 31 * hash + ActivatorState.GetHashCode();

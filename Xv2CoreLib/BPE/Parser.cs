@@ -468,14 +468,14 @@ namespace Xv2CoreLib.BPE
                     F_08 = BitConverter.ToSingle(rawBytes, offset + 8),
                     F_12 = BitConverter.ToSingle(rawBytes, offset + 12),
                     F_16 = BitConverter.ToSingle(rawBytes, offset + 16),
-                    F_20 = BitConverter.ToSingle(rawBytes, offset + 20),
-                    F_24 = BitConverter.ToSingle(rawBytes, offset + 24),
+                    FogDistanceNear = BitConverter.ToSingle(rawBytes, offset + 20),
+                    FogDistanceFar = BitConverter.ToSingle(rawBytes, offset + 24),
                     F_28 = BitConverter.ToSingle(rawBytes, offset + 28),
-                    F_32 = BitConverter.ToSingle(rawBytes, offset + 32),
+                    FogCurve = BitConverter.ToSingle(rawBytes, offset + 32),
                     I_36 = BitConverter.ToUInt32(rawBytes, offset + 36),
                     I_40 = BitConverter.ToUInt32(rawBytes, offset + 40),
-                    I_44 = BitConverter.ToUInt32(rawBytes, offset + 44),
-                    I_48 = BitConverter.ToUInt32(rawBytes, offset + 48)
+                    FogColor = BitConverter.ToUInt32(rawBytes, offset + 44),
+                    AddColor = BitConverter.ToUInt32(rawBytes, offset + 48)
                 });
                 offset += 52;
             }

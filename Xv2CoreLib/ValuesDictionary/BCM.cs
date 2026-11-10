@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
+using Xv2CoreLib.BAC;
 
 namespace Xv2CoreLib.ValuesDictionary
 {
     public static class BCM
     {
-        // BCM_Entry.I_18, low 4 bits.
+        // BCM_Entry.OpponentSize, low 4 bits.
         public static Dictionary<uint, string> OpponentSize { get; private set; } = new Dictionary<uint, string>()
         {
             { 0x0, "All sizes" },
@@ -16,23 +18,23 @@ namespace Xv2CoreLib.ValuesDictionary
             { 0x8, "Great Ape" }
         };
 
-        // Named values need that BAC BcmCallback cancel bit to be open.
-        public static Dictionary<uint, string> MoveCategory { get; private set; } = new Dictionary<uint, string>()
+        // Named values only work when the matching BAC BcmCallback cancel bit is set.
+        private static readonly Dictionary<uint, BAC_Type7.BcmCallbackFlagsEnum> MoveCategoryCallbacks = new Dictionary<uint, BAC_Type7.BcmCallbackFlagsEnum>()
         {
-            { 0, "0" },
-            { 1, "1: Combos (BcmCallback 0x100)" },
-            { 2, "2: Supers (BcmCallback 0x200)" },
-            { 3, "3: Ultimates/Evasives (BcmCallback 0x400)" },
-            { 4, "4: Ultimates/Evasives (BcmCallback 0x400)" },
-            { 5, "5" },
-            { 6, "6" },
-            { 7, "7: Z-Vanish (BcmCallback 0x800)" },
-            { 8, "8: Ki Blasts (BcmCallback 0x1000)" },
-            { 9, "9: Back Hits (BcmCallback 0x80)" },
-            { 10, "10: Combos (BcmCallback 0x100)" },
-            { 11, "11: Ultimates/Evasives (BcmCallback 0x400)" },
-            { 12, "12" }
+            { 1, BAC_Type7.BcmCallbackFlagsEnum.Combos },
+            { 2, BAC_Type7.BcmCallbackFlagsEnum.Supers },
+            { 3, BAC_Type7.BcmCallbackFlagsEnum.UltimatesAndEvasives },
+            { 4, BAC_Type7.BcmCallbackFlagsEnum.UltimatesAndEvasives },
+            { 7, BAC_Type7.BcmCallbackFlagsEnum.ZVanish },
+            { 8, BAC_Type7.BcmCallbackFlagsEnum.KiBlasts },
+            { 9, BAC_Type7.BcmCallbackFlagsEnum.BackHits },
+            { 10, BAC_Type7.BcmCallbackFlagsEnum.Combos },
+            { 11, BAC_Type7.BcmCallbackFlagsEnum.UltimatesAndEvasives }
         };
+
+        public static Dictionary<uint, string> MoveCategory { get; private set; } = Enumerable.Range(0, 13).Select(value => (uint)value).ToDictionary(
+            category => category,
+            category => MoveCategoryCallbacks.TryGetValue(category, out var flag) ? $"{category}: {flag} (BcmCallback 0x{(uint)flag:X})" : category.ToString());
 
         public static Dictionary<uint, string> CharacterCondition { get; private set; } = new Dictionary<uint, string>()
         {

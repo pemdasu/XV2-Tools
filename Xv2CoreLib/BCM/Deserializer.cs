@@ -14,7 +14,7 @@ namespace Xv2CoreLib.BCM
 
         private readonly List<WriteEntry> entries = new List<WriteEntry>();
         private readonly Dictionary<BCM_Entry, WriteEntry> writeEntries = new Dictionary<BCM_Entry, WriteEntry>();
-        private readonly Dictionary<string, int> slotsByIndex = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> offsetsByIndex = new Dictionary<string, int>();
         private readonly HashSet<string> duplicateIndexes = new HashSet<string>();
 
         public Deserializer (string location)
@@ -65,11 +65,11 @@ namespace Xv2CoreLib.BCM
             {
                 writer.Write(header, 0, 8);
                 writer.Write(entries.Count);
-                writer.Write(GetOffset(entries[0]));
+                writer.Write(entries[0].Offset);
 
                 foreach (WriteEntry entry in entries)
                 {
-                    writer.BaseStream.Position = GetOffset(entry);
+                    writer.BaseStream.Position = entry.Offset;
                     WriteEntryBytes(writer, entry);
                 }
             }
@@ -118,14 +118,14 @@ namespace Xv2CoreLib.BCM
             for (int slot = 0; slot < layout.Count; slot++)
             {
                 WriteEntry entry = layout[slot];
-                entry.Slot = slot;
+                entry.Offset = BCM_File.HeaderSize + slot * BCM_File.EntrySize;
 
                 if (entry.Entry.Index == null) continue;
 
-                if (slotsByIndex.ContainsKey(entry.Entry.Index))
+                if (offsetsByIndex.ContainsKey(entry.Entry.Index))
                     duplicateIndexes.Add(entry.Entry.Index);
                 else
-                    slotsByIndex.Add(entry.Entry.Index, slot);
+                    offsetsByIndex.Add(entry.Entry.Index, entry.Offset);
             }
         }
 
@@ -134,21 +134,21 @@ namespace Xv2CoreLib.BCM
             BCM_Entry bcmEntry = writeEntry.Entry;
 
             int siblingOffset = bcmEntry.LoopAsSibling != null ? GetGoToOffset(bcmEntry, bcmEntry.LoopAsSibling)
-                : writeEntry.NextSibling != null ? GetOffset(writeEntries[writeEntry.NextSibling]) : 0;
+                : writeEntry.NextSibling != null ? writeEntries[writeEntry.NextSibling].Offset : 0;
 
             int childOffset = bcmEntry.LoopAsChild != null ? GetGoToOffset(bcmEntry, bcmEntry.LoopAsChild)
-                : bcmEntry.BCMEntries?.Count > 0 ? GetOffset(writeEntries[bcmEntry.BCMEntries[0]]) : 0;
+                : bcmEntry.BCMEntries?.Count > 0 ? writeEntries[bcmEntry.BCMEntries[0]].Offset : 0;
 
             //Children of the root entry store 0 as parent. Every entry below the root stores its top-level ancestor.
-            int parentOffset = writeEntry.Parent?.Parent == null ? 0 : GetOffset(writeEntry.Parent);
-            int rootOffset = writeEntry.TopLevel == null ? 0 : GetOffset(writeEntry.TopLevel);
+            int parentOffset = writeEntry.Parent?.Parent == null ? 0 : writeEntry.Parent.Offset;
+            int rootOffset = writeEntry.TopLevel == null ? 0 : writeEntry.TopLevel.Offset;
 
             writer.Write(bcmEntry.I_00);
             writer.Write((uint)bcmEntry.DirectionalInput);
             writer.Write((uint)bcmEntry.ButtonInput);
             writer.Write(bcmEntry.HoldDownConditions);
             writer.Write(bcmEntry.PriorityLayer);
-            writer.Write(bcmEntry.I_18);
+            writer.Write(bcmEntry.OpponentSize);
             writer.Write(bcmEntry.I_19);
             writer.Write(bcmEntry.MinimumLoopDuration);
             writer.Write(bcmEntry.MaximumLoopDuration);
@@ -181,25 +181,15 @@ namespace Xv2CoreLib.BCM
             writer.Write(bcmEntry.I_108);
         }
 
-        private int GetOffset(WriteEntry entry)
-        {
-            return GetSlotOffset(entry.Slot);
-        }
-
-        private int GetSlotOffset(int slot)
-        {
-            return BCM_File.HeaderSize + slot * BCM_File.EntrySize;
-        }
-
         private int GetGoToOffset(BCM_Entry entry, string targetIndex)
         {
             if (duplicateIndexes.Contains(targetIndex))
                 throw new InvalidDataException($"Cannot complete GoTo on BCM entry {entry.Index}. More than one entry has Idx {targetIndex}.");
 
-            if (!slotsByIndex.TryGetValue(targetIndex, out int slot))
+            if (!offsetsByIndex.TryGetValue(targetIndex, out int offset))
                 throw new InvalidDataException($"Cannot complete GoTo on BCM entry {entry.Index}. Idx {targetIndex} does not exist in the BCM file.");
 
-            return GetSlotOffset(slot);
+            return offset;
         }
 
         private class WriteEntry
@@ -209,7 +199,7 @@ namespace Xv2CoreLib.BCM
             public WriteEntry TopLevel;
             public BCM_Entry NextSibling;
             public int TreePosition;
-            public int Slot;
+            public int Offset;
         }
     }
 }
