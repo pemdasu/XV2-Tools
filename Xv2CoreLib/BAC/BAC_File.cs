@@ -265,7 +265,7 @@ namespace Xv2CoreLib.BAC
                         if (type9.CanUseCmnBsa != BAC_Type9.CanUseCmnBsaEnum.True && type9.CanUseCmnBsa != BAC_Type9.CanUseCmnBsaEnum.False)
                             return $"Projectile: CanUseCmnBsa is neither True or False ({HexConverter.GetHexString((ushort)type9.CanUseCmnBsa)})";
 
-                        var flag = type9.BsaFlags.RemoveFlag(BAC_Type9.BsaFlagsEnum.TerminatePreviousProjectile | BAC_Type9.BsaFlagsEnum.Unk2 | BAC_Type9.BsaFlagsEnum.Unk3 | BAC_Type9.BsaFlagsEnum.Unk4 | BAC_Type9.BsaFlagsEnum.BcmCondition | BAC_Type9.BsaFlagsEnum.DuplicateForAllOpponents |
+                        var flag = type9.BsaFlags.RemoveFlag(BAC_Type9.BsaFlagsEnum.TerminatePreviousProjectile | BAC_Type9.BsaFlagsEnum.Unk2 | BAC_Type9.BsaFlagsEnum.Unk3 | BAC_Type9.BsaFlagsEnum.AllowLoop | BAC_Type9.BsaFlagsEnum.BcmCondition | BAC_Type9.BsaFlagsEnum.DuplicateForAllOpponents |
                             BAC_Type9.BsaFlagsEnum.Loop | BAC_Type9.BsaFlagsEnum.MarkRandomID | BAC_Type9.BsaFlagsEnum.MarkUniqueID | BAC_Type9.BsaFlagsEnum.Unk10 | BAC_Type9.BsaFlagsEnum.Unk11 | BAC_Type9.BsaFlagsEnum.Unk14);
 
                         if ((ushort)flag != 0)
@@ -297,7 +297,7 @@ namespace Xv2CoreLib.BAC
                     }
                     else if (type is BAC_Type19 type19)
                     {
-                        var flag = type19.AuraFlags.RemoveFlag(BAC_Type19.AuraFlagsEnum.DisableAura | BAC_Type19.AuraFlagsEnum.Unk2 | BAC_Type19.AuraFlagsEnum.Unk3 | BAC_Type19.AuraFlagsEnum.Unk4);
+                        var flag = type19.AuraFlags.RemoveFlag(BAC_Type19.AuraFlagsEnum.DisableAura | BAC_Type19.AuraFlagsEnum.Unk2 | BAC_Type19.AuraFlagsEnum.Unk3 | BAC_Type19.AuraFlagsEnum.AllowLoop);
 
                         if ((ushort)flag != 0)
                             return $"AuraFlags ({HexConverter.GetHexString((ushort)flag)})";
@@ -1678,7 +1678,9 @@ namespace Xv2CoreLib.BAC
             MCM_DBA = 2,
             Character = 5,
             CommonTail = 9,
+            [YAXAltAliases("FaceA")]
             FaceBase = 10,
+            [YAXAltAliases("FaceB")]
             FaceForehead = 11,
             Skill = 65534, 
             MCM_TTL = 42,
@@ -1691,40 +1693,34 @@ namespace Xv2CoreLib.BAC
             CM2_XVS = 95,
             MCM_CommonFull = 96,
             CM2_XAC = 97,
-            CM2_XAN = 98,
-
-            //Legacy options (installer compat):
-            FaceA = 10,
-            FaceB = 11,
+            CM2_XAN = 98
         }
 
         [Flags]
         public enum AnimationFlags : ushort
         {
-            //Old options kept for installer compatibility
-            FullRootMotion = 0x40, //"Force Y Motion"
-            Unk10 = 0x200, //"Continue From Last"
-            Unk11 = 0x400, //"Ignore Root Motion X"
-            Unk12 = 0x800, //"Ignore Root Motion Y"
-            Unk13 = 0x1000, //"Ignore Root Motion Z"
-            Unk16 = 0x8000, //"Rotate 180 degrees"
-            Unk14 = 0x2000, //"Keep During Face Override"
-
             MoveWithAxis_X = 0x1,
             MoveWithAxis_Y = 0x2,
             MoveWithAxis_Z = 0x4,
             Unk4 = 0x8,
             UseRootMotion = 0x10,
             Unk6 = 0x20,
+            [YAXAltAliases("FullRootMotion")]
             ForceYRootMotion = 0x40,
             Unk8 = 0x80,
             Unk9 = 0x100,
+            [YAXAltAliases("Unk10")]
             ContinueFromLast = 0x200,
+            [YAXAltAliases("Unk11")]
             IgnoreRootMotionX = 0x400,
+            [YAXAltAliases("Unk12")]
             IgnoreRootMotionY = 0x800,
+            [YAXAltAliases("Unk13")]
             IgnoreRootMotionZ = 0x1000,
+            [YAXAltAliases("Unk14")]
             KeepDuringFaceOverride = 0x2000,
             Unk15 = 0x4000,
+            [YAXAltAliases("Unk16")]
             Rotate180Degrees = 0x8000
         }
 
@@ -2608,12 +2604,7 @@ namespace Xv2CoreLib.BAC
         [Flags]
         public enum TrackingFlagsEnum : ushort
         {
-            //Old names kept so old XML files still load
-            Unk1 = 0x1,
-            Unk9 = 0x100,
-            Unk13 = 0x1000,
-            Unk14 = 0x2000,
-
+            [YAXAltAliases("Unk1")]
             AimAtLockedTarget = 0x1,
             Unk2 = 0x2,//unused
             Unk3 = 0x4,//unused
@@ -2622,11 +2613,14 @@ namespace Xv2CoreLib.BAC
             Unk6 = 0x20,//unused
             Unk7 = 0x40,//unused
             Unk8 = 0x80,//unused
+            [YAXAltAliases("Unk9")]
             NoYaw = 0x100,
             Unk10 = 0x200,
             TrackForwardAndBackwards = 0x400,
             Unk12 = 0x800,
+            [YAXAltAliases("Unk13")]
             ReverseYaw = 0x1000,
+            [YAXAltAliases("Unk14")]
             ReversePitch = 0x2000,
             Unk15 = 0x4000, //unused
             Unk16 = 0x8000, //unused
@@ -3037,12 +3031,10 @@ namespace Xv2CoreLib.BAC
         [Flags]
         public enum BsaFlagsEnum : ushort
         {
-            //Old names kept so old XML files still load
-            Unk4 = 0x8,
-
             TerminatePreviousProjectile = 0x1,
             Unk2 = 0x2,
             Unk3 = 0x4,
+            [YAXAltAliases("Unk4")]
             AllowLoop = 0x8,
             Unk5 = 0x10, //unused
             Unk6 = 0x20, //unused
@@ -3280,14 +3272,12 @@ namespace Xv2CoreLib.BAC
         [Flags]
         public enum CameraFlags2 : byte
         {
-            //Old names kept so old XML files still load
-            Unk12 = 0x8,
-            Unk13 = 0x10,
-
             Unk9 = 0x1,
             Unk10 = 0x2,
             Unk11 = 0x4,
+            [YAXAltAliases("Unk12")]
             KeepAfterEnd = 0x8,
+            [YAXAltAliases("Unk13")]
             UseType26Row = 0x10,
             Unk14 = 0x20,
             Unk15 = 0x40,
@@ -3908,13 +3898,11 @@ namespace Xv2CoreLib.BAC
         [Flags]
         public enum ScreenEffectFlagsEnum : ushort
         {
-            //Old names kept so old XML files still load
-            Unk1 = 0x1,
-            Unk4 = 0x8,
-
+            [YAXAltAliases("Unk1")]
             NotFocusActorOnly = 0x1,
             DisableEffect = 0x2,
             Unk3 = 0x4,
+            [YAXAltAliases("Unk4")]
             AllowLoop = 0x8,
             Unk5 = 0x10,
             Unk6 = 0x20,
@@ -4033,29 +4021,27 @@ namespace Xv2CoreLib.BAC
         [Flags]
         public enum ThrowHandlerFlagsEnum : ushort
         {
-            //Old names keep existing XML readable.
-            FixedDir_BoneEnabled = 0x1,
-            FixedDir_BoneDisabled = 0x2,
-            FreeDir_BoneEnabled = 0x4,
-            FreeDir_BoneDisabled = 0x8,
-            BacJump_ReachGround = 0x80,
-            MoveVictimToUser = 0x100,
-            MoveVictimToUser_RelativeDir = 0x200,
-            Unk11 = 0x400,
-            Unk13 = 0x1000,
-
+            [YAXAltAliases("FixedDir_BoneEnabled")]
             UseSlot0 = 0x1,
+            [YAXAltAliases("FixedDir_BoneDisabled")]
             UseSlot1 = 0x2,
+            [YAXAltAliases("FreeDir_BoneEnabled")]
             TurnAroundOnJump = 0x4,
+            [YAXAltAliases("FreeDir_BoneDisabled")]
             FaceAwayOnJump = 0x8,
             Unk5 = 0x10,
             BacJump_AfterDuration = 0x20,
             Unk7 = 0x40,
+            [YAXAltAliases("BacJump_ReachGround")]
             JumpWhenAnyLands = 0x80,
+            [YAXAltAliases("MoveVictimToUser")]
             JumpWhenSelfLands = 0x100,
+            [YAXAltAliases("MoveVictimToUser_RelativeDir")]
             JumpWhenAnimationEnds = 0x200,
+            [YAXAltAliases("Unk11")]
             SnapToBind = 0x400,
             Unk12 = 0x800,
+            [YAXAltAliases("Unk13")]
             KeepPitch = 0x1000,
             Unk14 = 0x2000,
             Unk15 = 0x4000,
@@ -4205,13 +4191,11 @@ namespace Xv2CoreLib.BAC
 
         public enum FunctionType : ushort
         {
-            //Old names kept so old XML files still load
-            SimulatePhysics = 0,
-            PlayScdAnimation = 1,
-            UnkFunction_3 = 2,
-
+            [YAXAltAliases("SimulatePhysics")]
             ScdFlag = 0,
+            [YAXAltAliases("PlayScdAnimation")]
             ScdVector = 1,
+            [YAXAltAliases("UnkFunction_3")]
             ScdAnimation = 2
         }
 
@@ -4314,6 +4298,7 @@ namespace Xv2CoreLib.BAC
             DisableAura = 0x1,
             Unk2 = 0x2,
             Unk3 = 0x4,
+            [YAXAltAliases("Unk4")]
             AllowLoop = 0x8,
             Unk5 = 0x10,
             Unk6 = 0x20,
@@ -4326,9 +4311,7 @@ namespace Xv2CoreLib.BAC
             Unk13 = 0x1000,
             Unk14 = 0x2000,
             Unk15 = 0x4000,
-            Unk16 = 0x8000,
-
-            Unk4 = 0x8,
+            Unk16 = 0x8000
         }
 
         [YAXAttributeFor("Aura")]
@@ -4405,8 +4388,8 @@ namespace Xv2CoreLib.BAC
         [Flags]
         public enum HomingFlagsEnum : ushort
         {
+            [YAXAltAliases("Left")]
             EnableAutoTracking = 0x1,
-            Left = 0x1,
             UseFloatSpeedModifier = 0x2,
             Unk3 = 0x4,
             UseBones = 0x8,
@@ -4939,11 +4922,9 @@ namespace Xv2CoreLib.BAC
         [Flags]
         public enum DualSkillHandlerFlagsEnum : ushort
         {
-            //Old names kept so old XML files still load
-            Unk1 = 0x1,
-            Unk2 = 0x2,
-
+            [YAXAltAliases("Unk1")]
             UseInitiatorSlot = 0x1,
+            [YAXAltAliases("Unk2")]
             UsePartnerSlot = 0x2,
             Unk3 = 0x4,
             Unk4 = 0x8,
@@ -5887,26 +5868,24 @@ namespace Xv2CoreLib.BAC
     [Flags]
     public enum SoundFlags : ushort
     {
-        //Old names kept so old XML files still load
-        Unk2 = 0x2,
-        Unk3 = 0x4,
-        Unk7 = 0x40,
-        Unk9 = 0x100,
-        Unk10 = 0x200,
-        Unk11 = 0x400,
-        Unk12 = 0x800,
-
         Unk1 = 0x1,
+        [YAXAltAliases("Unk2")]
         FadeAtRowEnd = 0x2,
+        [YAXAltAliases("Unk3")]
         RandomPickSameStart = 0x4,
         StopWhenParentEnds = 0x8,
         Unk5 = 0x10,
         Unk6 = 0x20,
+        [YAXAltAliases("Unk7")]
         FadeOnStateChange = 0x40,
         Unk8 = 0x80,
+        [YAXAltAliases("Unk9")]
         Mark = 0x100,
+        [YAXAltAliases("Unk10")]
         FadeAllMarked = 0x200,
+        [YAXAltAliases("Unk11")]
         FadeMarked = 0x400,
+        [YAXAltAliases("Unk12")]
         FadeOnStateChangeExceptState12 = 0x800,
         Unk13 = 0x1000,
         Unk14 = 0x2000,
@@ -5942,25 +5921,21 @@ namespace Xv2CoreLib.BAC
 
     public enum BcsPartVisibilitySwitch : ushort
     {
-        //Old names kept so old XML files still load
-        On = 0,
-        Off = 1,
-
+        [YAXAltAliases("On")]
         Show = 0,
+        [YAXAltAliases("Off")]
         Hide = 1
     }
 
     public enum TargetingAxis : ushort
     {
-        //Old names kept so old XML files still load
-        X = 0,
-        Y = 0x1,
-        Z = 0x2,
-
+        [YAXAltAliases("Y")]
         Unk1 = 0x1,
+        [YAXAltAliases("Z")]
         PitchTrackingEnable = 0x2,
         Unk3 = 0x4,
         Unk4 = 0x8,
+        [YAXAltAliases("X")]
         None = 0
     }
 
@@ -5975,7 +5950,9 @@ namespace Xv2CoreLib.BAC
         b_C_Spine2 = 0x6,
         b_R_Hand = 0x7,
         b_L_Hand = 0x8,
+        [YAXAltAliases("b_R_Arm1")]
         b_R_Elbow = 0x9,
+        [YAXAltAliases("b_L_Arm1")]
         b_L_Elbow = 0xA,
         b_R_Shoulder = 0xB,
         b_L_Shoulder = 0xC,
@@ -6000,10 +5977,7 @@ namespace Xv2CoreLib.BAC
         h_R_Index3 = 31,
         h_R_Middle3 = 32,
         h_R_Ring3 = 33,
-        h_R_Pinky3 = 34,
-        //Old options kept for installer compatibility
-        b_R_Arm1 = 0x9,
-        b_L_Arm1 = 0xA,
+        h_R_Pinky3 = 34
     }
     #endregion
 

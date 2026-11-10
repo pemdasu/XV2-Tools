@@ -1,4 +1,5 @@
 ﻿using System;
+using YAXLib;
 
 namespace Xv2CoreLib.FMP
 {
@@ -35,14 +36,14 @@ namespace Xv2CoreLib.FMP
     {
         Enabled = 0x1,
         CastShadow = 0x2,
+        [YAXAltAliases("Unk3")]
         PerSubmeshCulling = 0x4, //Per part culling (cull each part of the model separately, instead of the whole model at once)
         Instancing = 0x8,
+        [YAXAltAliases("Unk5")]
         StaticCollision = 0x10,
         Unk6 = 0x20,
-        InstancedDraw = 0x40, //Flags the node to be drawn as instanced geometry. The game will also automatically set this flag if the node has InstanceData. Requires 0x8 as well (game won't auto set this one)
-
-        //Legacy flags
-        Unk3 = 0x4, Unk5 = 0x10, Unk7 = 0x40
+        [YAXAltAliases("Unk7")]
+        InstancedDraw = 0x40 //Flags the node to be drawn as instanced geometry. The game will also automatically set this flag if the node has InstanceData. Requires 0x8 as well (game won't auto set this one)
     }
 
     [Flags]
