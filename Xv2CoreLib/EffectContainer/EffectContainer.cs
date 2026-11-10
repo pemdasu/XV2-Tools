@@ -1244,7 +1244,8 @@ namespace Xv2CoreLib.EffectContainer
             if (saveFormat == SaveFormat.VfxPackage) return;
 
             string name = Path.GetFileName(path);
-            LoadedExternalFilesNotSaved.Remove(name);
+            //An asset can list the same file twice, so every copy of the name must go
+            LoadedExternalFilesNotSaved.RemoveAll(x => x == name);
             LoadedExternalFiles.Add(name);
         }
 
