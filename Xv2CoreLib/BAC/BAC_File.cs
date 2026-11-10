@@ -364,7 +364,7 @@ namespace Xv2CoreLib.BAC
                 }
             }
         }
-
+        
         public static string GetBacTypeNameWithTypeID(int type)
         {
             if(BacTypeNames.TryGetValue(type, out string name))
@@ -602,7 +602,7 @@ namespace Xv2CoreLib.BAC
         #region TimeLine
         public void SortTimeLineLayers()
         {
-            for(int i = 0; i < BAC_File.BAC_TYPE_COUNT; i++)
+            for(int i = 0; i < BAC_File.BAC_TYPE_COUNT; i++) 
             {
                 SortTimeLineLayers(i);
             }
@@ -761,7 +761,7 @@ namespace Xv2CoreLib.BAC
 
             return false;
         }
-
+        
         public static bool IsTimingCollision(int startTime, int duration, int layer, int layerGroup, IList<IBacType> items, IBacType exclusion = null)
         {
             foreach (ITimeLineItem current in items.Where(x => x.Layer == layer && x.LayerGroup == layerGroup))
@@ -1303,7 +1303,7 @@ namespace Xv2CoreLib.BAC
         {
             NotifyPropertyChanged(nameof(IBacTypes));
         }
-
+        
         public void ResetTimesActivated()
         {
             foreach(var type in IBacTypes)
@@ -1318,7 +1318,7 @@ namespace Xv2CoreLib.BAC
             if (Type0?.Count != 0 || Type1?.Count != 0 || Type2?.Count != 0 || Type3?.Count != 0 || Type4?.Count != 0 || Type5?.Count != 0 || Type6?.Count != 0 ||
                 Type7?.Count != 0 || Type8?.Count != 0 || Type9?.Count != 0 || Type10?.Count != 0 || Type11?.Count != 0 || Type12?.Count != 0 || Type13?.Count != 0 ||
                 Type14?.Count != 0 || Type15?.Count != 0 || Type16?.Count != 0 || Type17?.Count != 0 || Type18?.Count != 0 || Type19?.Count != 0 || Type20?.Count != 0 ||
-                Type21?.Count != 0 || Type22?.Count != 0 || Type23?.Count != 0 || Type24?.Count != 0 || Type25?.Count != 0 || Type26?.Count != 0 || Type27?.Count != 0 ||
+                Type21?.Count != 0 || Type22?.Count != 0 || Type23?.Count != 0 || Type24?.Count != 0 || Type25?.Count != 0 || Type26?.Count != 0 || Type27?.Count != 0 || 
                 Type28?.Count != 0 || Type29?.Count != 0 || Type30?.Count != 0 | Type31?.Count != 0)
             {
                 return false;
@@ -1522,7 +1522,7 @@ namespace Xv2CoreLib.BAC
                     return Brushes.LightGray;
             }
         }
-
+        
         private Brush GetTextBrush()
         {
             if (_isSelected && SettingsManager.settings.UseDarkTheme) return Brushes.Black;
@@ -1555,7 +1555,7 @@ namespace Xv2CoreLib.BAC
                     return Brushes.White;
             }
         }
-
+        
         private Brush GetBorderBrush()
         {
             switch (Flags)
@@ -1656,7 +1656,7 @@ namespace Xv2CoreLib.BAC
             NotifyPropertyChanged(nameof(Type));
             NotifyPropertyChanged(nameof(DisplayName));
         }
-
+        
         public virtual int GetValue(int i)
         {
             return 0;
@@ -1680,7 +1680,7 @@ namespace Xv2CoreLib.BAC
             CommonTail = 9,
             FaceBase = 10,
             FaceForehead = 11,
-            Skill = 65534,
+            Skill = 65534, 
             MCM_TTL = 42,
             MCM_TU6 = 43,
             MCM_TU13_5 = 94,
