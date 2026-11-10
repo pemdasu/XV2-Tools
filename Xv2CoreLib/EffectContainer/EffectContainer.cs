@@ -133,6 +133,8 @@ namespace Xv2CoreLib.EffectContainer
             }
         }
         public bool CanSave => Path.IsPathRooted(Directory);
+        //SDBH arcade EEPKs have version 1 in the header
+        private bool IsSdbh => Version == VersionEnum.SDBH || Version == (VersionEnum)1;
         public string FullFilePath
         {
             get
@@ -170,6 +172,9 @@ namespace Xv2CoreLib.EffectContainer
 
         //File names from LoadedExternalFiles that the last save did not write. An asset deleted from the EEPK ends up here. GetUnusedFilePaths returns the full paths.
         public List<string> LoadedExternalFilesNotSaved = new List<string>();
+
+        //Container order of the loaded EEPK, which differs between game files. Save writes the containers back in this order.
+        internal List<AssetType> LoadedContainerOrder = new List<AssetType>();
 
         //File IO
         [NonSerialized]
@@ -558,7 +563,7 @@ namespace Xv2CoreLib.EffectContainer
             }
 
             //If SDBH, then we need to convert the container into the global EMM/EMB format that XV2 uses.
-            if ((effectContainerFile.Version == VersionEnum.SDBH || effectContainerFile.Version == (VersionEnum)1))
+            if (effectContainerFile.IsSdbh)
             {
                 effectContainerFile.LoadSDBHPBINDContainer();
             }
@@ -606,11 +611,6 @@ namespace Xv2CoreLib.EffectContainer
         private AssetContainerTool LoadAssetContainer(AssetContainerTool container, AssetType type)
         {
             //Load the EMBs and EMMs
-
-            //SPECIAL NOTE FOR SDBH EEPKS: Global PBIND EMM/EMBs are optional. If path is NULL, then it will use a default name 
-            //(eepk name + _PIC.emb/_MTL.emm), and if that don't exist, then it simply wont load a global emm/emb.
-            //In addition to this, each EMP can have its own EMM and EMB file (emp name + .emm/.emb).
-
             switch (type)
             {
                 case AssetType.PBIND:
@@ -620,38 +620,15 @@ namespace Xv2CoreLib.EffectContainer
                         container.File1_Ref = EMB_File.Load(LoadExternalFile(string.Format("{0}/{1}", Directory, container.File1_Name)));
                     }
 
-                    if ((Version == VersionEnum.SDBH || Version == (VersionEnum)1) && type == AssetType.PBIND)
+                    if (IsSdbh && type == AssetType.PBIND)
                     {
-                        //SDBH handles container names differently.
-                        //Sometimes the actual names for the material emm and texture emb are not declared, and so we must calculate them.
-                        //And secondly, global EMM/EMBs are optional
-                        //DBXV2 does NOT support this
+                        //File2_Name and File3_Name keep what the EEPK declares (null when undeclared), so a save writes the same EEPK strings back.
+                        //The global files are optional in SDBH. When they are missing, LoadSDBHPBINDContainer fills them from the EMPs' own files.
+                        string emmPath = GetSdbhPbindPath(container.File2_Name, "_MTL", ".emm");
+                        string embPath = GetSdbhPbindPath(container.File3_Name, "_PIC", ".emb");
 
-                        string emm = CalculateSDBHPBINDContainerName_EMM(container.File2_Name);
-                        string emb = CalculateSDBHPBINDContainerName_EMB(container.File3_Name);
-
-                        if (!string.IsNullOrWhiteSpace(emm))
-                        {
-                            container.File2_Name = Path.GetFileName(emm);
-                            container.File2_Ref = EMM_File.LoadEmm(LoadExternalFile(emm));
-                        }
-                        else
-                        {
-                            container.File2_Name = string.Format("{0}_MTL.emm", Name);
-                            container.File2_Ref = EMM_File.DefaultEmmFile();
-                        }
-
-                        if (!string.IsNullOrWhiteSpace(emb))
-                        {
-                            container.File3_Name = Path.GetFileName(emb);
-                            container.File3_Ref = EMB_TextureFile.Load(LoadExternalFile(emb));
-                        }
-                        else
-                        {
-                            container.File3_Name = string.Format("{0}_PIC.emb", Name);
-                            container.File3_Ref = EMB_TextureFile.GetDefault();
-                        }
-
+                        container.File2_Ref = LoadSdbhPbindFile(emmPath, container.File2_Name) is byte[] emmBytes ? EMM_File.LoadEmm(emmBytes) : EMM_File.DefaultEmmFile();
+                        container.File3_Ref = LoadSdbhPbindFile(embPath, container.File3_Name) is byte[] embBytes ? EMB_TextureFile.Load(embBytes) : EMB_TextureFile.GetDefault();
                     }
                     else
                     {
@@ -686,7 +663,12 @@ namespace Xv2CoreLib.EffectContainer
 
                     if (container.LooseFiles || type == AssetType.EMO)
                     {
-                        fileBytes = LoadExternalFile(string.Format("{0}/{1}", Directory, file.FullFileName));
+                        string path = string.Format("{0}/{1}", Directory, file.FullFileName);
+
+                        //Some game EEPKs name files that the game does not ship. The entry and its name are kept, the file data stays null (HasValidData is false) and save skips the file.
+                        if (!DoesFileExist(path)) continue;
+
+                        fileBytes = LoadExternalFile(path);
                     }
                     else
                     {
@@ -901,18 +883,34 @@ namespace Xv2CoreLib.EffectContainer
                     ExternalFileSaved(string.Format("{0}/{1}", Directory, Pbind.File1_Name));
                     SaveFile(Pbind.File1_Ref.SaveToBytes(), string.Format("{0}/{1}", Directory, Pbind.File1_Name));
                 }
-                ExternalFileSaved(string.Format("{0}/{1}", Directory, Pbind.File2_Name));
-                ExternalFileSaved(string.Format("{0}/{1}", Directory, Pbind.File3_Name));
-                SaveFile(Pbind.File2_Ref.SaveToBytes(), string.Format("{0}/{1}", Directory, Pbind.File2_Name));
-                SaveFile(Pbind.File3_Ref.SaveToBytes(), string.Format("{0}/{1}", Directory, Pbind.File3_Name));
+                byte[] emmBytes = Pbind.File2_Ref.SaveToBytes();
+                byte[] embBytes = Pbind.File3_Ref.SaveToBytes();
+                string emmPath = IsSdbh ? GetSdbhPbindPath(Pbind.File2_Name, "_MTL", ".emm") : string.Format("{0}/{1}", Directory, Pbind.File2_Name);
+                string embPath = IsSdbh ? GetSdbhPbindPath(Pbind.File3_Name, "_PIC", ".emb") : string.Format("{0}/{1}", Directory, Pbind.File3_Name);
+                ExternalFileSaved(emmPath);
+                ExternalFileSaved(embPath);
+                SaveFile(emmBytes, emmPath);
+                SaveFile(embBytes, embPath);
 
                 //Lose files
                 if (Pbind.LooseFiles)
                 {
                     foreach (Asset asset in Pbind.Assets)
                     {
+                        if (!asset.Files[0].HasValidData()) continue;
+
                         ExternalFileSaved(string.Format("{0}/{1}", Directory, asset.Files[0].FullFileName));
                         SaveFile(asset.Files[0].EmpFile.SaveToBytes(), string.Format("{0}/{1}", Directory, asset.Files[0].FullFileName));
+
+                        //The EMP indices point into the merged global files, so each EMP gets a full copy of them under its own name
+                        if (IsSdbh && Pbind.SdbhEmpMaterialFiles)
+                        {
+                            string empPath = string.Format("{0}/{1}", Directory, asset.Files[0].FileName);
+                            ExternalFileSaved(empPath + ".emm");
+                            ExternalFileSaved(empPath + ".emb");
+                            SaveFile(emmBytes, empPath + ".emm");
+                            SaveFile(embBytes, empPath + ".emb");
+                        }
                     }
                 }
 
@@ -935,6 +933,8 @@ namespace Xv2CoreLib.EffectContainer
                 {
                     foreach (Asset asset in Tbind.Assets)
                     {
+                        if (!asset.Files[0].HasValidData()) continue;
+
                         ExternalFileSaved(string.Format("{0}/{1}", Directory, asset.Files[0].FullFileName));
                         SaveFile(asset.Files[0].EtrFile.Write(), string.Format("{0}/{1}", Directory, asset.Files[0].FullFileName));
                     }
@@ -954,6 +954,8 @@ namespace Xv2CoreLib.EffectContainer
                 {
                     foreach (Asset asset in Cbind.Assets)
                     {
+                        if (!asset.Files[0].HasValidData()) continue;
+
                         ExternalFileSaved(string.Format("{0}/{1}", Directory, asset.Files[0].FullFileName));
                         SaveFile(asset.Files[0].EcfFile.SaveToBytes(), string.Format("{0}/{1}", Directory, asset.Files[0].FullFileName));
                     }
@@ -1020,7 +1022,7 @@ namespace Xv2CoreLib.EffectContainer
                     {
                         foreach (EffectFile file in asset.Files)
                         {
-                            if (file.fileType == EffectFile.FileType.EMA)
+                            if (file.fileType == EffectFile.FileType.EMA && file.HasValidData())
                             {
                                 ExternalFileSaved(string.Format("{0}/{1}", Directory, file.FullFileName));
                                 SaveFile(file.EmaFile != null ? file.EmaFile.Write() : file.Bytes, string.Format("{0}/{1}", Directory, file.FullFileName));
@@ -1126,10 +1128,11 @@ namespace Xv2CoreLib.EffectContainer
 
             //Ensure that all containers have a valid name
             //PBIND
-            if (string.IsNullOrWhiteSpace(Pbind.File2_Name) || allowContainerRename)
+            //SDBH keeps its declared names (or none), see GetSdbhPbindPath
+            if (!IsSdbh && (string.IsNullOrWhiteSpace(Pbind.File2_Name) || allowContainerRename))
                 Pbind.File2_Name = string.Format("{0}.ptcl.emm", GetDefaultEepkName());
 
-            if (string.IsNullOrWhiteSpace(Pbind.File3_Name) || allowContainerRename)
+            if (!IsSdbh && (string.IsNullOrWhiteSpace(Pbind.File3_Name) || allowContainerRename))
                 Pbind.File3_Name = string.Format("{0}.ptcl.emb", GetDefaultEepkName());
 
             if (string.IsNullOrWhiteSpace(Pbind.File1_Name) && !Pbind.LooseFiles)
@@ -1267,6 +1270,11 @@ namespace Xv2CoreLib.EffectContainer
 
         private bool DoesFileExist(string path)
         {
+            if (zipReader != null)
+            {
+                return zipReader.Exists(Path.GetFileName(path));
+            }
+
             if (File.Exists(path))
             {
                 return true;
@@ -1308,9 +1316,11 @@ namespace Xv2CoreLib.EffectContainer
                     {
                         throw new InvalidDataException(string.Format("Cant find PBIND asset at index {0}.", index));
                     }
+                    //The file is missing on disk (see LoadAssetContainer)
                     if (empAsset.Files[0].EmpFile == null)
                     {
-                        throw new InvalidDataException(string.Format("The EMP file at index {0} was null (name: {1}).", index, empAsset.Files[0].FullFileName));
+                        index++;
+                        continue;
                     }
 
                     EMP_File empFile = empAsset.Files[0].EmpFile;
@@ -1364,9 +1374,11 @@ namespace Xv2CoreLib.EffectContainer
                     {
                         throw new InvalidDataException(string.Format("Cant find TBIND asset at index {0}.", index));
                     }
+                    //The file is missing on disk (see LoadAssetContainer)
                     if (etrAsset.Files[0].EtrFile == null)
                     {
-                        throw new InvalidDataException(string.Format("The ETR file at index {0} was null (name: {1}).", index, etrAsset.Files[0].FullFileName));
+                        index++;
+                        continue;
                     }
 
                     ETR_File etrFile = etrAsset.Files[0].EtrFile;
@@ -1407,9 +1419,11 @@ namespace Xv2CoreLib.EffectContainer
                     {
                         throw new InvalidDataException(string.Format("Cant find PBIND asset at index {0}.", index));
                     }
+                    //The file is missing on disk (see LoadAssetContainer)
                     if (empAsset.Files[0].EmpFile == null)
                     {
-                        throw new InvalidDataException(string.Format("The EMP file at index {0} was null (name: {1}).", index, empAsset.Files[0].FullFileName));
+                        index++;
+                        continue;
                     }
 
                     EMP_File empFile = empAsset.Files[0].EmpFile;
@@ -1479,9 +1493,11 @@ namespace Xv2CoreLib.EffectContainer
                     {
                         throw new InvalidDataException(string.Format("Cant find TBIND asset at index {0}.", index));
                     }
+                    //The file is missing on disk (see LoadAssetContainer)
                     if (etrAsset.Files[0].EtrFile == null)
                     {
-                        throw new InvalidDataException(string.Format("The ETR file at index {0} was null (name: {1}).", index, etrAsset.Files[0].FullFileName));
+                        index++;
+                        continue;
                     }
 
                     ETR_File etrFile = etrAsset.Files[0].EtrFile;
@@ -1618,6 +1634,7 @@ namespace Xv2CoreLib.EffectContainer
 
             foreach (var container in eepkFile.AssetContainers)
             {
+                effectContainer.LoadedContainerOrder.Add(container.AssetType);
                 AssetContainerTool assetContainer = new AssetContainerTool(effectContainer);
 
                 assetContainer.LooseFiles = string.IsNullOrWhiteSpace(container.ContainerEmbPath);
@@ -1922,10 +1939,7 @@ namespace Xv2CoreLib.EffectContainer
             {
                 foreach (var file in emo.Files)
                 {
-                    if (file.fileType == EffectFile.FileType.EMB)
-                    {
-                        file.EmbFile.SaveDdsImages();
-                    }
+                    file.EmbFile?.SaveDdsImages();
                 }
             }
         }
@@ -2025,102 +2039,74 @@ namespace Xv2CoreLib.EffectContainer
         #endregion
 
         #region SDBHSupport
-        private string CalculateSDBHPBINDContainerName_EMM(string emm)
+        //SDBH EEPKs can leave the global PBIND EMM/EMB undeclared (the game then uses {eepk}_MTL.emm and {eepk}_PIC.emb) or declare them without the extension.
+        private string GetSdbhPbindPath(string declaredName, string defaultSuffix, string extension)
         {
-            if (!string.IsNullOrWhiteSpace(emm) && File.Exists(string.Format("{0}/{1}", Directory, emm)))
-            {
-                return string.Format("{0}/{1}", Directory, emm);
-            }
-            else if (!string.IsNullOrWhiteSpace(emm))
-            {
-                throw new FileNotFoundException(string.Format("Could not find the declared PBIND EMM file at \"{0}\".", string.Format("{0}/{1}", Directory, emm)));
-            }
+            if (string.IsNullOrWhiteSpace(declaredName))
+                return string.Format("{0}/{1}{2}{3}", Directory, Name, defaultSuffix, extension);
 
-            if (DoesFileExist(string.Format("{0}/{1}_MTL.emm", Directory, Name)))
-            {
-                return string.Format("{0}/{1}_MTL.emm", Directory, Name);
-            }
+            return Path.HasExtension(declaredName) ? string.Format("{0}/{1}", Directory, declaredName) : string.Format("{0}/{1}{2}", Directory, declaredName, extension);
+        }
+
+        private byte[] LoadSdbhPbindFile(string path, string declaredName)
+        {
+            if (DoesFileExist(path))
+                return LoadExternalFile(path);
+
+            if (!string.IsNullOrWhiteSpace(declaredName))
+                throw new FileNotFoundException(string.Format("Could not find the declared PBIND file at \"{0}\".", path));
 
             return null;
         }
 
-        private string CalculateSDBHPBINDContainerName_EMB(string emb)
-        {
-            if (!string.IsNullOrWhiteSpace(emb) && File.Exists(string.Format("{0}/{1}", Directory, emb)))
-            {
-                return string.Format("{0}/{1}", Directory, emb);
-            }
-            else if (!string.IsNullOrWhiteSpace(emb))
-            {
-                throw new FileNotFoundException(string.Format("Could not find the declared PBIND EMB file at \"{0}\".", string.Format("{0}/{1}", Directory, emb)));
-            }
-
-            if (DoesFileExist(string.Format("{0}/{1}_PIC.emb", Directory, Name)))
-            {
-                return string.Format("{0}/{1}_PIC.emb", Directory, Name);
-            }
-
-            return null;
-        }
-
+        //SDBH EMPs can have their own {emp}.emm and {emp}.emb. In the game data these are either the only files (no global ones)
+        //or exact copies of the global files, so an EMP's own files are used first. Everything is then merged into the global
+        //container for editing, and Save writes the merged files back under each EMP name.
         private void LoadSDBHPBINDContainer()
         {
-            SDBH_PbindLinkTextureAndMaterial();
-
-            foreach (var emp in Pbind.Assets)
+            int index = 0;
+            foreach (Asset empAsset in Pbind.Assets)
             {
-                Pbind.AddPbindDependencies(emp.Files[0].EmpFile);
-            }
-        }
-
-        private void SDBH_PbindLinkTextureAndMaterial()
-        {
-            if (Pbind != null)
-            {
-                int index = 0;
-                foreach (Asset empAsset in Pbind.Assets)
+                if (empAsset.Files.Count < 1)
                 {
-                    //Validation
-                    if (empAsset.Files.Count < 1)
-                    {
-                        throw new InvalidDataException(string.Format("Cant find PBIND asset at index {0}.", index));
-                    }
-                    if (empAsset.Files[0].EmpFile == null)
-                    {
-                        throw new InvalidDataException(string.Format("The EMP file at index {0} was null (name: {1}).", index, empAsset.Files[0].FullFileName));
-                    }
-
-                    EMP_File empFile = empAsset.Files[0].EmpFile;
-
-                    /*
-                     //This is weird
-                    string emmPath = string.Format("{0}/{1}.emm", Directory, Path.GetFileName(empAsset.Files[0].FileName));
-                    string embPath = string.Format("{0}/{1}.emb", Directory, Path.GetFileName(empAsset.Files[0].FileName));
-                    EMM_File emmFile = (DoesFileExist(emmPath)) ? EMM_File.LoadEmm(LoadExternalFile(emmPath, false)) : Pbind.File2_Ref;
-                    EMB_File embFile = (DoesFileExist(emmPath)) ? EMB_File.LoadEmb(LoadExternalFile(embPath, false)) : Pbind.File3_Ref;
-                    */
-
-                    EMM_File emmFile = Pbind.File2_Ref;
-                    EMB_TextureFile embFile = Pbind.File3_Ref;
-
-                    //Materials
-                    SDBH_PbindLinkTextureAndMaterial_Recursive(empFile.ParticleNodes, emmFile);
-
-                    //Textures
-                    foreach (var empTexture in empFile.Textures)
-                    {
-                        if (empTexture.EmbIndex >= byte.MinValue && empTexture.EmbIndex < sbyte.MaxValue + 1)
-                        {
-                            empTexture.TextureRef = embFile.GetEntry(empTexture.EmbIndex);
-                        }
-                        else if (empTexture.EmbIndex != byte.MaxValue)
-                        {
-                            throw new IndexOutOfRangeException(string.Format("SDBH_PbindLinkTextureAndMaterial: EMB_Index is out of range ({0}).\n\nptcl.emb can only have a maximum of 128 textures.", empTexture.EmbIndex));
-                        }
-                    }
-
-                    index++; //This is for debugging/error messages, no other purpose
+                    throw new InvalidDataException(string.Format("Cant find PBIND asset at index {0}.", index));
                 }
+
+                index++;
+                EMP_File empFile = empAsset.Files[0].EmpFile;
+
+                //The file is missing on disk (see LoadAssetContainer)
+                if (empFile == null) continue;
+
+                string empPath = string.Format("{0}/{1}", Directory, empAsset.Files[0].FileName);
+                EMM_File emmFile = DoesFileExist(empPath + ".emm") ? EMM_File.LoadEmm(LoadExternalFile(empPath + ".emm")) : Pbind.File2_Ref;
+                EMB_TextureFile embFile = DoesFileExist(empPath + ".emb") ? EMB_TextureFile.Load(LoadExternalFile(empPath + ".emb")) : Pbind.File3_Ref;
+
+                if (emmFile != Pbind.File2_Ref || embFile != Pbind.File3_Ref)
+                    Pbind.SdbhEmpMaterialFiles = true;
+
+                //Without global files, the first EMP's own files become the global ones, which keeps their order and unused entries
+                if (Pbind.File2_Ref.Materials.Count == 0)
+                    Pbind.File2_Ref = emmFile;
+
+                if (Pbind.File3_Ref.Entry.Count == 0)
+                    Pbind.File3_Ref = embFile;
+
+                SDBH_PbindLinkTextureAndMaterial_Recursive(empFile.ParticleNodes, emmFile);
+
+                foreach (var empTexture in empFile.Textures)
+                {
+                    if (empTexture.EmbIndex >= byte.MinValue && empTexture.EmbIndex < sbyte.MaxValue + 1)
+                    {
+                        empTexture.TextureRef = embFile.GetEntry(empTexture.EmbIndex);
+                    }
+                    else if (empTexture.EmbIndex != byte.MaxValue)
+                    {
+                        throw new IndexOutOfRangeException(string.Format("LoadSDBHPBINDContainer: EMB_Index is out of range ({0}).\n\nptcl.emb can only have a maximum of 128 textures.", empTexture.EmbIndex));
+                    }
+                }
+
+                Pbind.AddPbindDependencies(empFile);
             }
         }
 
@@ -2613,6 +2599,12 @@ namespace Xv2CoreLib.EffectContainer
         public EMM_File File2_Ref { get; set; }
         public EMB_TextureFile File3_Ref { get; set; }
 
+        //SDBH PBIND only: the EMPs were loaded with their own {emp}.emm and {emp}.emb files, so Save writes those too
+        public bool SdbhEmpMaterialFiles { get; set; }
+
+        //Skips assets whose file is missing on disk (see LoadAssetContainer)
+        private IEnumerable<Asset> AssetsWithData => Assets.Where(x => x.Files[0].HasValidData());
+
         private AsyncObservableCollection<Asset> _assetsValue = null;
         public AsyncObservableCollection<Asset> Assets
         {
@@ -2838,7 +2830,7 @@ namespace Xv2CoreLib.EffectContainer
 
             List<string> textureUsedBy = new List<string>();
 
-            foreach (var asset in Assets)
+            foreach (var asset in AssetsWithData)
             {
                 if (ContainerAssetType == AssetType.PBIND)
                 {
@@ -2878,7 +2870,7 @@ namespace Xv2CoreLib.EffectContainer
 
             List<string> materialUsedBy = new List<string>();
 
-            foreach (var asset in Assets)
+            foreach (var asset in AssetsWithData)
             {
                 if (ContainerAssetType == AssetType.PBIND)
                 {
@@ -2929,7 +2921,7 @@ namespace Xv2CoreLib.EffectContainer
             if (ContainerAssetType != AssetType.PBIND && ContainerAssetType != AssetType.TBIND)
                 throw new InvalidOperationException("IsTextureUsed: AssetType is not PBIND or TBIND, cannot continue.");
 
-            foreach (var asset in Assets)
+            foreach (var asset in AssetsWithData)
             {
                 if (ContainerAssetType == AssetType.PBIND)
                 {
@@ -2966,7 +2958,7 @@ namespace Xv2CoreLib.EffectContainer
             if (ContainerAssetType != AssetType.PBIND && ContainerAssetType != AssetType.TBIND)
                 throw new InvalidOperationException("IsMaterialUsed: AssetType is not PBIND or TBIND, cannot continue.");
 
-            foreach (var asset in Assets)
+            foreach (var asset in AssetsWithData)
             {
                 if (excludedAssets?.Contains(asset) == true) continue;
 
@@ -3048,7 +3040,7 @@ namespace Xv2CoreLib.EffectContainer
 
             foreach (var asset in Assets)
             {
-                if (asset.AssetType == AssetType.PBIND && asset.Files.Count == 1)
+                if (asset.AssetType == AssetType.PBIND && asset.Files.Count == 1 && asset.Files[0].HasValidData())
                 {
                     foreach (var textureDef in asset.Files[0].EmpFile.Textures)
                     {
@@ -3065,7 +3057,7 @@ namespace Xv2CoreLib.EffectContainer
         {
             foreach (var asset in Assets)
             {
-                if (asset.AssetType == AssetType.PBIND)
+                if (asset.AssetType == AssetType.PBIND && asset.Files[0].HasValidData())
                 {
                     foreach (var textureDef in asset.Files[0].EmpFile.Textures)
                     {
@@ -3589,7 +3581,7 @@ namespace Xv2CoreLib.EffectContainer
                 throw new InvalidOperationException("DeleteTexture: AssetType is not PBIND or TBIND, cannot continue.");
 
             //Remove references on texture definitions in EMP / ETR
-            foreach(var asset in Assets)
+            foreach(var asset in AssetsWithData)
             {
                 if(ContainerAssetType == AssetType.PBIND)
                 {
@@ -3917,7 +3909,7 @@ namespace Xv2CoreLib.EffectContainer
 
             if (undos == null) undos = new List<IUndoRedo>();
 
-            foreach (var asset in Assets)
+            foreach (var asset in AssetsWithData)
             {
                 if (ContainerAssetType == AssetType.PBIND)
                 {
@@ -3951,7 +3943,7 @@ namespace Xv2CoreLib.EffectContainer
 
             if (undos == null) undos = new List<IUndoRedo>();
 
-            foreach (var asset in Assets)
+            foreach (var asset in AssetsWithData)
             {
                 if (ContainerAssetType == AssetType.PBIND)
                 {
@@ -4002,7 +3994,8 @@ namespace Xv2CoreLib.EffectContainer
             {
                 for (int a = 0; a < Assets[i].Files.Count; a++)
                 {
-                    if (names.Contains(Assets[i].Files[a].FullFileName))
+                    //A missing file is never written, so its name cannot conflict
+                    if (names.Contains(Assets[i].Files[a].FullFileName) && Assets[i].Files[a].HasValidData())
                     {
                         //Name was used previously
                         Assets[i].Files[a].SetName(GetUnusedName(Assets[i].Files[a].FullFileName));
@@ -4283,6 +4276,13 @@ namespace Xv2CoreLib.EffectContainer
                 newFile.Extension = file.Extension;
                 newFile.fileType = file.fileType;
 
+                //A missing file (see LoadAssetContainer) stays missing in the copy
+                if (!file.HasValidData())
+                {
+                    newAsset.Files.Add(newFile);
+                    continue;
+                }
+
                 if (newFile.fileType == EffectFile.FileType.EMO && EepkLoadSettings.FullDecompile)
                 {
                     newFile.EmoFile = file.EmoFile.Copy();
@@ -4378,6 +4378,9 @@ namespace Xv2CoreLib.EffectContainer
 
         public void AccumulateUsedColors(Xv2ColorAccumulator accumulator)
         {
+            //Missing files (see LoadAssetContainer) have no data
+            if (AssetType != AssetType.EMO && !Files[0].HasValidData()) return;
+
             switch (AssetType)
             {
                 case AssetType.PBIND:
@@ -4395,6 +4398,8 @@ namespace Xv2CoreLib.EffectContainer
                 case AssetType.EMO:
                     foreach (var file in Files)
                     {
+                        if (!file.HasValidData()) continue;
+
                         switch (file.Extension)
                         {
                             case ".emb":
@@ -4421,6 +4426,9 @@ namespace Xv2CoreLib.EffectContainer
         
         public async Task ApplyHueAdjustment(HueAdjustmentInput input)
         {
+            //Missing files (see LoadAssetContainer) have no data
+            if (AssetType != AssetType.EMO && !Files[0].HasValidData()) return;
+
             switch (AssetType)
             {
                 case AssetType.PBIND:
@@ -4438,6 +4446,8 @@ namespace Xv2CoreLib.EffectContainer
                 case AssetType.EMO:
                     foreach (EffectFile file in Files)
                     {
+                        if (!file.HasValidData()) continue;
+
                         switch (file.Extension)
                         {
                             case ".emb":

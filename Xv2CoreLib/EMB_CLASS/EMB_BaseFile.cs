@@ -197,7 +197,7 @@ namespace Xv2CoreLib.EMB_CLASS
 
         private void CalculateFileSize(out int fileSize, out int nameOffsetTableStart, out int dataStart, out int namesStart, out int realCount)
         {
-            realCount = Entry.Max(x => x.ID) + 1;
+            realCount = Entry.Count > 0 ? Entry.Max(x => x.ID) + 1 : 0;
 
             //Calculate file size and section starts
             fileSize = EMB_HEADER_SIZE;

@@ -37,20 +37,17 @@ namespace Xv2CoreLib.EEPK
             Version = (int)effectContainer.Version;
             Effects.AddRange(effectContainer.Effects);
 
-            if (effectContainer.Emo.Assets.Count > 0)
-                AssetContainers.Add(new EepkAssetContainer(effectContainer.Emo));
-            
-            if (effectContainer.Pbind.Assets.Count > 0)
-                AssetContainers.Add(new EepkAssetContainer(effectContainer.Pbind));
-            
-            if (effectContainer.Tbind.Assets.Count > 0)
-                AssetContainers.Add(new EepkAssetContainer(effectContainer.Tbind));
-            
-            if (effectContainer.LightEma.Assets.Count > 0)
-                AssetContainers.Add(new EepkAssetContainer(effectContainer.LightEma));
-            
-            if (effectContainer.Cbind.Assets.Count > 0)
-                AssetContainers.Add(new EepkAssetContainer(effectContainer.Cbind));
+            //Containers that were not in the loaded EEPK go last, in this default order
+            AssetContainerTool[] containers = { effectContainer.Emo, effectContainer.Pbind, effectContainer.Tbind, effectContainer.LightEma, effectContainer.Cbind };
+
+            foreach (AssetContainerTool container in containers.Where(x => x.Assets.Count > 0).OrderBy(x => GetLoadedIndex(effectContainer, x.ContainerAssetType)))
+                AssetContainers.Add(new EepkAssetContainer(container));
+        }
+
+        private static int GetLoadedIndex(EffectContainerFile effectContainer, AssetType type)
+        {
+            int index = effectContainer.LoadedContainerOrder.IndexOf(type);
+            return index == -1 ? int.MaxValue : index;
         }
 
         #region LoadSave
@@ -119,10 +116,8 @@ namespace Xv2CoreLib.EEPK
                             //EepkAssetFileType assetFileType = (EepkAssetFileType)bytes[numberOffset + assetFileIdx];
                             int stringOffset = BitConverter.ToInt32(bytes, assetOffset + assetFilesOffset + (4 * assetFileIdx));
 
-                            if(stringOffset > 0)
-                            {
-                                asset.Files.Add(bytes.ReadStringASCII(stringOffset + assetOffset));
-                            }
+                            //Empty slots (file type 0xFF) are kept so the slot count is written back unchanged
+                            asset.Files.Add(stringOffset > 0 ? bytes.ReadStringASCII(stringOffset + assetOffset) : null);
                         }
                     }
 
@@ -253,7 +248,7 @@ namespace Xv2CoreLib.EEPK
             BinaryPrimitives.WriteUInt16LittleEndian(header.Slice(12), (ushort)AssetContainers.Count);
             BinaryPrimitives.WriteUInt16LittleEndian(header.Slice(14), (ushort)effectTableLength);
             BinaryPrimitives.WriteInt32LittleEndian(header.Slice(16, 4), assetContainerStart);
-            BinaryPrimitives.WriteInt32LittleEndian(header.Slice(20, 4), effectTableStart);
+            BinaryPrimitives.WriteInt32LittleEndian(header.Slice(20, 4), effectTableLength > 0 ? effectTableStart : 0);
 
             //AssetContainer
             for (int assetContainerIdx = 0; assetContainerIdx < AssetContainers.Count; assetContainerIdx++)
