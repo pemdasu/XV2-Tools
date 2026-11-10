@@ -617,7 +617,6 @@ namespace Xv2CoreLib
         public bool IsEdited { get; set; }
         private bool WasManualLoaded { get; set; }
         public object File { get; private set; }
-        public byte[] Bytes => (File as SCD_File)?.Write();
 
         //Constructors:
         /// <summary>

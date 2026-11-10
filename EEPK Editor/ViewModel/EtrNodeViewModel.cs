@@ -148,16 +148,6 @@ namespace EEPK_Organiser.ViewModel
                 RaisePropertyChanged(() => Flag_UseColor2);
             }
         }
-        public bool Flag_SpawnByDistance
-        {
-            get => node.Flags.HasFlag(ETR_Node.ExtrudeFlags.SpawnByDistance);
-            set
-            {
-                SetNodeFlags(ETR_Node.ExtrudeFlags.SpawnByDistance, value);
-                RaisePropertyChanged(() => Flag_SpawnByDistance);
-                RaisePropertyChanged(nameof(SegmentSpacing));
-            }
-        }
         public bool Flag_Unk5
         {
             get => node.Flags.HasFlag(ETR_Node.ExtrudeFlags.Unk5);
@@ -332,7 +322,6 @@ namespace EEPK_Organiser.ViewModel
             RaisePropertyChanged(nameof(Flag_AutoOrientation));
             RaisePropertyChanged(nameof(Flag_Unk2));
             RaisePropertyChanged(nameof(Flag_UseColor2));
-            RaisePropertyChanged(nameof(Flag_SpawnByDistance));
             RaisePropertyChanged(nameof(Flag_Unk5));
             RaisePropertyChanged(nameof(Flag_Unk6));
             RaisePropertyChanged(nameof(Flag_Unk7));

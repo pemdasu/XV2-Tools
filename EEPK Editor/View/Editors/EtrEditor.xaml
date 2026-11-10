@@ -165,7 +165,7 @@
                                                         <ColumnDefinition Width="120"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Label Content="Segment Spacing" ToolTip="Frames between new segments. With Spawn By Distance, the distance the head moves before a new segment."/>
+                                                    <Label Content="Segment Spacing"/>
                                                     <Controls:NumericUpDown Grid.Column="1" Value="{Binding ElementName=UserControl, Path=ViewModel.SegmentSpacing}" StringFormat="0.###" Interval="0.1"/>
                                                 </Grid>
 
@@ -369,27 +369,27 @@
                                         <ScrollViewer>
                                             <StackPanel>
 
-                                                <DataGrid x:Name="pathDataGrid" Margin="20" Height="500"  BorderBrush="{DynamicResource MahApps.Brushes.SystemControlForegroundListMedium}" BorderThickness="1" ItemsSource="{Binding ElementName=UserControl, Path=SelectedNode.SplineWeights.Binding}" SelectedItem="{Binding ElementName=UserControl, Path=SelectedPath}" Controls:ControlsHelper.ContentCharacterCasing="Normal" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" AutoGenerateColumns="False">
+                                                <DataGrid x:Name="splineWeightDataGrid" Margin="20" Height="500"  BorderBrush="{DynamicResource MahApps.Brushes.SystemControlForegroundListMedium}" BorderThickness="1" ItemsSource="{Binding ElementName=UserControl, Path=SelectedNode.SplineWeights.Binding}" SelectedItem="{Binding ElementName=UserControl, Path=SelectedSplineWeight}" Controls:ControlsHelper.ContentCharacterCasing="Normal" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" AutoGenerateColumns="False">
                                                     <DataGrid.InputBindings>
-                                                        <KeyBinding Key="Delete" Command="{Binding ElementName=UserControl, Path=DeletePathCommand}"/>
-                                                        <KeyBinding Modifiers="Ctrl" Key="C" Command="{Binding ElementName=UserControl, Path=CopyPathCommand}"/>
-                                                        <KeyBinding Modifiers="Ctrl" Key="V" Command="{Binding ElementName=UserControl, Path=PastePathCommand}"/>
+                                                        <KeyBinding Key="Delete" Command="{Binding ElementName=UserControl, Path=DeleteSplineWeightCommand}"/>
+                                                        <KeyBinding Modifiers="Ctrl" Key="C" Command="{Binding ElementName=UserControl, Path=CopySplineWeightCommand}"/>
+                                                        <KeyBinding Modifiers="Ctrl" Key="V" Command="{Binding ElementName=UserControl, Path=PasteSplineWeightCommand}"/>
                                                     </DataGrid.InputBindings>
 
                                                     <DataGrid.Columns>
-                                                        <Controls:DataGridNumericUpDownColumn Header="Start Point" Width="*" Binding="{Binding UndoableStartWeight}" StringFormat="0.0####" Interval="0.01" TextAlignment="Left"/>
-                                                        <Controls:DataGridNumericUpDownColumn Header="End Point" Width="*" Binding="{Binding UndoableEndWeight}" StringFormat="0.0####" Interval="0.01" TextAlignment="Left"/>
+                                                        <Controls:DataGridNumericUpDownColumn Header="Start Weight" Width="*" Binding="{Binding UndoableStartWeight}" StringFormat="0.0####" Interval="0.01" TextAlignment="Left"/>
+                                                        <Controls:DataGridNumericUpDownColumn Header="End Weight" Width="*" Binding="{Binding UndoableEndWeight}" StringFormat="0.0####" Interval="0.01" TextAlignment="Left"/>
                                                         <Controls:DataGridNumericUpDownColumn Header="Start Tangent" Width="*" Binding="{Binding UndoableStartTangentWeight}" StringFormat="0.0####" Interval="0.01" TextAlignment="Left"/>
                                                         <Controls:DataGridNumericUpDownColumn Header="End Tangent" Width="*" Binding="{Binding UndoableEndTangentWeight}" StringFormat="0.0####" Interval="0.01" TextAlignment="Left"/>
                                                     </DataGrid.Columns>
 
                                                     <DataGrid.ContextMenu>
                                                         <ContextMenu>
-                                                            <MenuItem Header="Add" Command="{Binding Source={StaticResource Proxy}, Path=Data.NewPathCommand}"/>
-                                                            <MenuItem Header="Delete" Command="{Binding Source={StaticResource Proxy}, Path=Data.DeletePathCommand}"/>
+                                                            <MenuItem Header="Add" Command="{Binding Source={StaticResource Proxy}, Path=Data.NewSplineWeightCommand}"/>
+                                                            <MenuItem Header="Delete" Command="{Binding Source={StaticResource Proxy}, Path=Data.DeleteSplineWeightCommand}"/>
                                                             <Separator/>
-                                                            <MenuItem Header="Copy" Command="{Binding Source={StaticResource Proxy}, Path=Data.CopyPathCommand}"/>
-                                                            <MenuItem Header="Paste" Command="{Binding Source={StaticResource Proxy}, Path=Data.PastePathCommand}"/>
+                                                            <MenuItem Header="Copy" Command="{Binding Source={StaticResource Proxy}, Path=Data.CopySplineWeightCommand}"/>
+                                                            <MenuItem Header="Paste" Command="{Binding Source={StaticResource Proxy}, Path=Data.PasteSplineWeightCommand}"/>
                                                         </ContextMenu>
                                                     </DataGrid.ContextMenu>
                                                 </DataGrid>

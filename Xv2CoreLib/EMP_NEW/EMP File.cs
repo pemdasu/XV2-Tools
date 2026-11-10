@@ -664,40 +664,36 @@ namespace Xv2CoreLib.EMP_NEW
 
         public void AssignUnusedRenderGroupKeys(ParticleNode incomingNode)
         {
-            var usedKeys = new HashSet<uint>(GetAllParticleNodes()
+            var keys = new HashSet<uint>(GetAllParticleNodes()
                 .Where(node => node.IsEmission)
                 .Select(node => node.EmissionNode.Texture.RenderGroupKey));
             var incomingNodes = GetParticleNodes(new[] { incomingNode })
                 .Where(node => node.IsEmission)
                 .ToList();
-            var reservedKeys = new HashSet<uint>(usedKeys);
-            reservedKeys.UnionWith(incomingNodes.Select(node => node.EmissionNode.Texture.RenderGroupKey));
+            var incomingKeys = incomingNodes.Select(node => node.EmissionNode.Texture.RenderGroupKey).Distinct().ToList();
+            var clashingKeys = incomingKeys.Where(keys.Contains).OrderBy(key => key).ToList();
+
+            uint nextKey = keys.Count > 0 ? keys.Max() : 0;
+            keys.UnionWith(incomingKeys);
 
             var changedKeys = new Dictionary<uint, uint>();
-            uint nextKey = usedKeys.Count > 0 ? usedKeys.Max() : 0;
-            foreach (uint oldKey in incomingNodes.Select(node => node.EmissionNode.Texture.RenderGroupKey)
-                .Distinct().Where(usedKeys.Contains).OrderBy(key => key))
+            foreach (uint oldKey in clashingKeys)
             {
                 do
                 {
                     nextKey = unchecked(nextKey + 1);
                 }
-                while (reservedKeys.Contains(nextKey));
+                while (keys.Contains(nextKey));
 
                 changedKeys.Add(oldKey, nextKey);
-                reservedKeys.Add(nextKey);
+                keys.Add(nextKey);
             }
 
             foreach (ParticleNode node in incomingNodes)
             {
                 ParticleTexture texture = node.EmissionNode.Texture;
-                if (!changedKeys.TryGetValue(texture.RenderGroupKey, out uint newKey))
-                    continue;
-
-                texture.I_00 = (byte)newKey;
-                texture.I_01 = (byte)(newKey >> 8);
-                texture.I_02 = (byte)(newKey >> 16);
-                texture.I_03 = (byte)(newKey >> 24);
+                if (changedKeys.TryGetValue(texture.RenderGroupKey, out uint newKey))
+                    texture.RenderGroupKey = newKey;
             }
         }
     }
@@ -1346,7 +1342,17 @@ namespace Xv2CoreLib.EMP_NEW
         public byte I_01 { get; set; }
         public byte I_02 { get; set; }
         public byte I_03 { get; set; }
-        public uint RenderGroupKey => (uint)I_00 | ((uint)I_01 << 8) | ((uint)I_02 << 16) | ((uint)I_03 << 24);
+        public uint RenderGroupKey
+        {
+            get => (uint)I_00 | ((uint)I_01 << 8) | ((uint)I_02 << 16) | ((uint)I_03 << 24);
+            set
+            {
+                I_00 = (byte)value;
+                I_01 = (byte)(value >> 8);
+                I_02 = (byte)(value >> 16);
+                I_03 = (byte)(value >> 24);
+            }
+        }
 
         public float RenderDepth { get; set; }
         public int I_08 { get; set; }

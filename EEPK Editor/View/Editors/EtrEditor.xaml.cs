@@ -369,36 +369,36 @@ namespace EEPK_Organiser.View.Editors
 
         #endregion
 
-        #region Paths
-        private ETR_SplineWeight _selectedPath = null;
-        public ETR_SplineWeight SelectedPath
+        #region Spline Weights
+        private ETR_SplineWeight _selectedSplineWeight = null;
+        public ETR_SplineWeight SelectedSplineWeight
         {
-            get => _selectedPath;
+            get => _selectedSplineWeight;
             set
             {
-                if (_selectedPath != value)
+                if (_selectedSplineWeight != value)
                 {
-                    _selectedPath = value;
-                    NotifyPropertyChanged(nameof(SelectedPath));
+                    _selectedSplineWeight = value;
+                    NotifyPropertyChanged(nameof(SelectedSplineWeight));
                 }
             }
         }
 
         [RelayCommand(CanExecute = nameof(IsNodeSelected))]
-        private void NewPath()
+        private void NewSplineWeight()
         {
             ETR_SplineWeight newPoint = new ETR_SplineWeight();
 
-            UndoManager.Instance.AddUndo(new UndoableListAdd<ETR_SplineWeight>(SelectedNode.SplineWeights, newPoint, "Path -> Add Path"));
+            UndoManager.Instance.AddUndo(new UndoableListAdd<ETR_SplineWeight>(SelectedNode.SplineWeights, newPoint, "Spline Weights -> Add"));
             SelectedNode.SplineWeights.Add(newPoint);
 
-            SelectedPath = newPoint;
+            SelectedSplineWeight = newPoint;
         }
 
-        [RelayCommand(CanExecute = nameof(CanDeletePath))]
-        private void DeletePath()
+        [RelayCommand(CanExecute = nameof(CanDeleteSplineWeight))]
+        private void DeleteSplineWeight()
         {
-            List<ETR_SplineWeight> selectedPoints = pathDataGrid.SelectedItems.Cast<ETR_SplineWeight>().ToList();
+            List<ETR_SplineWeight> selectedPoints = splineWeightDataGrid.SelectedItems.Cast<ETR_SplineWeight>().ToList();
             List<IUndoRedo> undos = new List<IUndoRedo>();
 
             foreach (ETR_SplineWeight point in selectedPoints)
@@ -409,18 +409,18 @@ namespace EEPK_Organiser.View.Editors
                 SelectedNode.SplineWeights.Remove(point);
             }
 
-            UndoManager.Instance.AddCompositeUndo(undos, "Path -> Delete Point");
+            UndoManager.Instance.AddCompositeUndo(undos, "Spline Weights -> Delete");
         }
 
-        [RelayCommand(CanExecute = nameof(IsPathSelected))]
-        private void CopyPath()
+        [RelayCommand(CanExecute = nameof(IsSplineWeightSelected))]
+        private void CopySplineWeight()
         {
-            List<ETR_SplineWeight> selectedPoints = pathDataGrid.SelectedItems.Cast<ETR_SplineWeight>().ToList();
+            List<ETR_SplineWeight> selectedPoints = splineWeightDataGrid.SelectedItems.Cast<ETR_SplineWeight>().ToList();
             CustomClipboard.SetData(ETR_Node.CLIPBOARD_SPLINE_WEIGHTS, selectedPoints);
         }
 
-        [RelayCommand(CanExecute = nameof(CanPastePath))]
-        private void PastePath()
+        [RelayCommand(CanExecute = nameof(CanPasteSplineWeight))]
+        private void PasteSplineWeight()
         {
             if (!CustomClipboard.TryGetData(ETR_Node.CLIPBOARD_SPLINE_WEIGHTS, out List<ETR_SplineWeight> points))
                 return;
@@ -436,24 +436,24 @@ namespace EEPK_Organiser.View.Editors
                     undos.Add(new UndoableListAdd<ETR_SplineWeight>(SelectedNode.SplineWeights, point));
                 }
 
-                UndoManager.Instance.AddCompositeUndo(undos, "Path -> Paste");
+                UndoManager.Instance.AddCompositeUndo(undos, "Spline Weights -> Paste");
             }
         }
 
-        private bool CanDeletePath()
+        private bool CanDeleteSplineWeight()
         {
-            if (SelectedPath == null || SelectedNode == null) return false;
-            return SelectedNode.SplineWeights.IndexOf(SelectedPath) != 0;
+            if (SelectedSplineWeight == null || SelectedNode == null) return false;
+            return SelectedNode.SplineWeights.IndexOf(SelectedSplineWeight) != 0;
         }
         
-        private bool CanPastePath()
+        private bool CanPasteSplineWeight()
         {
             return CustomClipboard.ContainsData(ETR_Node.CLIPBOARD_SPLINE_WEIGHTS);
         }
 
-        private bool IsPathSelected()
+        private bool IsSplineWeightSelected()
         {
-            return SelectedPath != null;
+            return SelectedSplineWeight != null;
         }
         #endregion
 

@@ -549,7 +549,6 @@ namespace Xv2CoreLib.ETR
         public CustomVector4 Rotation { get; set; } = new CustomVector4();
 
         public ushort StartTime { get; set; }
-        //Frames between new segments, or with SpawnByDistance a half-float distance the head must move first
         public ushort SegmentInterval { get; set; } = 1;
 
         /// <summary>The segment spacing in frames, or in world units when <see cref="ExtrudeFlags.SpawnByDistance"/> is set.</summary>
