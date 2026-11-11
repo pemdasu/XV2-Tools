@@ -1,0 +1,65 @@
+<UserControl x:Class="IggyEditor.View.CodeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:IggyEditor.ViewModel"
+             xmlns:preview="clr-namespace:IggyEditor.Preview"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+             Background="{DynamicResource MahApps.Brushes.ThemeBackground}" IsVisibleChanged="CodeView_IsVisibleChanged">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240" MinWidth="140"/>
+            <ColumnDefinition Width="5"/>
+            <ColumnDefinition Width="*" MinWidth="250"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="150"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="160" MinHeight="60"/>
+        </Grid.RowDefinitions>
+
+        <TreeView Grid.RowSpan="3" Margin="2" x:Name="classTree" SelectedItemChanged="ClassTree_SelectedItemChanged">
+            <TreeView.ItemContainerStyle>
+                <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=OneTime}"/>
+                </Style>
+            </TreeView.ItemContainerStyle>
+            <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate DataType="{x:Type vm:TreeNode}" ItemsSource="{Binding Children}">
+                    <TextBlock Text="{Binding Header}" ToolTip="{Binding Header}" TextTrimming="CharacterEllipsis"/>
+                </HierarchicalDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+
+        <GridSplitter Grid.RowSpan="3" Grid.Column="1" HorizontalAlignment="Stretch" Background="{DynamicResource MahApps.Brushes.Gray.SemiTransparent}"/>
+
+        <DockPanel Grid.Column="2" Margin="2">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                <RadioButton x:Name="as3Radio" Content="AS3" GroupName="CodeView" IsChecked="True" Margin="0,0,8,0" Checked="ViewMode_Checked"/>
+                <RadioButton x:Name="abcRadio" Content="ABC" GroupName="CodeView" Margin="0,0,12,0" Checked="ViewMode_Checked"/>
+                <Button x:Name="applyButton" Width="28" Height="24" Padding="0" Click="Apply_Click" AutomationProperties.Name="Apply"
+                        ToolTip="Apply">
+                    <iconPacks:PackIconMaterial Kind="Check" Width="12" Height="12"/>
+                </Button>
+                <Button x:Name="revertButton" Width="28" Height="24" Padding="0" Margin="2,0" Click="Revert_Click" AutomationProperties.Name="Revert"
+                        ToolTip="Revert">
+                    <iconPacks:PackIconMaterial Kind="UndoVariant" Width="12" Height="12"/>
+                </Button>
+                <Button x:Name="mxmlcButton" Width="28" Height="24" Padding="0" Click="Mxmlc_Click" AutomationProperties.Name="Compiler">
+                    <iconPacks:PackIconMaterial Kind="Cog" Width="12" Height="12"/>
+                </Button>
+                <TextBlock x:Name="statusText" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <TextBlock x:Name="readOnlyText" DockPanel.Dock="Top" Margin="2,0,2,2" TextWrapping="Wrap" Foreground="{DynamicResource MahApps.Brushes.Accent}"/>
+            <avalonEdit:TextEditor x:Name="editor" FontFamily="Consolas" FontSize="13" ShowLineNumbers="True" WordWrap="False"
+                                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                   Background="{DynamicResource MahApps.Brushes.ThemeBackground}" Foreground="{DynamicResource MahApps.Brushes.Text}"
+                                   LineNumbersForeground="{DynamicResource MahApps.Brushes.Gray5}"
+                                   BorderBrush="{DynamicResource MahApps.Brushes.Gray.SemiTransparent}" BorderThickness="1"/>
+        </DockPanel>
+
+        <GridSplitter Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" Background="{DynamicResource MahApps.Brushes.Gray.SemiTransparent}"/>
+
+        <preview:LogView Grid.Row="2" Grid.Column="2" Margin="2"/>
+    </Grid>
+</UserControl>

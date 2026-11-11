@@ -1,0 +1,45 @@
+<controls:MetroWindow x:Class="IggyEditor.View.FontImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        Title="Import TTF into font" TitleCharacterCasing="Normal" Width="420" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" WindowStyle="ToolWindow" ShowInTaskbar="False">
+    <StackPanel Margin="10">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <iconPacks:PackIconMaterial Kind="FormatFont" Foreground="{DynamicResource MahApps.Brushes.Accent}" Width="24" Height="24" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBlock x:Name="summaryText" TextWrapping="Wrap" Width="350" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <GroupBox Header="Codes" controls:ControlsHelper.ContentCharacterCasing="Normal">
+            <StackPanel>
+                <RadioButton Content="Replace the codes the font has now" IsChecked="True" Margin="2"/>
+                <RadioButton x:Name="allCodesRadio" Content="Also add every other code of the TTF" Margin="2"/>
+            </StackPanel>
+        </GroupBox>
+
+        <GroupBox Header="Size" Margin="0,6,0,0" controls:ControlsHelper.ContentCharacterCasing="Normal">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Content="Scale" VerticalAlignment="Center"/>
+                <controls:NumericUpDown Grid.Column="1" x:Name="scaleBox" Value="1" Minimum="0.1" Maximum="5" Interval="0.05" StringFormat="0.###" Margin="2"/>
+                <Label Grid.Row="1" Content="Width scale" VerticalAlignment="Center"/>
+                <controls:NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="widthScaleBox" Value="1" Minimum="0.1" Maximum="5" Interval="0.05" StringFormat="0.###" Margin="2"/>
+                <CheckBox Grid.Row="2" Grid.ColumnSpan="2" x:Name="keepMetricsCheck" Content="Keep the ascent, descent and leading of the font" IsChecked="True" Margin="2,6,2,2"/>
+            </Grid>
+        </GroupBox>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Import" Width="80" Margin="2" IsDefault="True" Click="Import_Click"/>
+            <Button Content="Cancel" Width="80" Margin="2" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</controls:MetroWindow>

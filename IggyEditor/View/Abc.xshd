@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<!-- ABC assembler text (Xv2CoreLib AbcTextWriter) for the code panel. Colors are for the dark theme. -->
+<SyntaxDefinition name="ABC" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Comment" foreground="#6A9955"/>
+    <Color name="String" foreground="#CE9178"/>
+    <Color name="Number" foreground="#B5CEA8"/>
+    <Color name="Block" foreground="#569CD6" fontWeight="bold"/>
+    <Color name="Keyword" foreground="#569CD6"/>
+    <Color name="Instruction" foreground="#DCDCAA"/>
+    <Color name="Label" foreground="#C586C0"/>
+
+    <RuleSet>
+        <Span color="Comment" begin="//"/>
+        <Span color="String">
+            <Begin>"</Begin>
+            <End>"</End>
+            <RuleSet>
+                <Span begin="\\" end="."/>
+            </RuleSet>
+        </Span>
+
+        <!-- Instructions are the lines indented by 4 spaces in a code block -->
+        <Rule color="Instruction">
+            (?&lt;=^\x20{4})[a-z_0-9]+
+        </Rule>
+        <Rule color="Label">
+            ^\s*L\d+:|\bL\d+\b
+        </Rule>
+
+        <Keywords color="Block">
+            <Word>abc</Word>
+            <Word>method</Word>
+            <Word>class</Word>
+            <Word>script</Word>
+            <Word>metadata</Word>
+            <Word>end</Word>
+            <Word>body</Word>
+            <Word>code</Word>
+        </Keywords>
+
+        <Keywords color="Keyword">
+            <Word>int</Word>
+            <Word>uint</Word>
+            <Word>double</Word>
+            <Word>string</Word>
+            <Word>namespace</Word>
+            <Word>nsset</Word>
+            <Word>multiname</Word>
+            <Word>emptypool</Word>
+            <Word>bodyorder</Word>
+            <Word>param</Word>
+            <Word>name</Word>
+            <Word>return</Word>
+            <Word>optional</Word>
+            <Word>maxstack</Word>
+            <Word>locals</Word>
+            <Word>scope</Word>
+            <Word>try</Word>
+            <Word>from</Word>
+            <Word>to</Word>
+            <Word>target</Word>
+            <Word>type</Word>
+            <Word>trait</Word>
+            <Word>static</Word>
+            <Word>extends</Word>
+            <Word>implements</Word>
+            <Word>protectedns</Word>
+            <Word>iinit</Word>
+            <Word>cinit</Word>
+            <Word>init</Word>
+            <Word>item</Word>
+            <Word>slot</Word>
+            <Word>const</Word>
+            <Word>getter</Word>
+            <Word>setter</Word>
+            <Word>function</Word>
+            <Word>slotid</Word>
+            <Word>dispid</Word>
+            <Word>value</Word>
+            <Word>final</Word>
+            <Word>override</Word>
+        </Keywords>
+
+        <Rule color="Number">
+            \b\d+(\.\d+)?\b
+        </Rule>
+    </RuleSet>
+</SyntaxDefinition>

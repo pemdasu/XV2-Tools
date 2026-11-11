@@ -57,6 +57,7 @@ namespace Xv2CoreLib.Color
         public bool IsHDR => Math.Max(R, Math.Max(G, B)) > 1f;
         public bool IsTransparent => R == 0f && G == 0f && B == 0f && A == 0f;
         public bool IsWhiteOrBlack => (R == 1f && G == 1f && B == 1f) || (R == 0f && G == 0f && B == 0f);
+        public bool IsSameChannels => R == G && R == B;
 
         #region Constructor
         public Xv2Color(CustomColor color)

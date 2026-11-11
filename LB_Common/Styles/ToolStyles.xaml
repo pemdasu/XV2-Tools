@@ -1,0 +1,140 @@
+<!-- Merge after the MahApps dictionaries. Keep at least one resource directly in Application.Resources.
+     When every resource sits in a merged dictionary, WPF does not apply the implicit styles to the first control it creates. -->
+<ResourceDictionary x:Class="LB_Common.Styles.ToolStyles"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro">
+
+    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="controls:ControlsHelper.ContentCharacterCasing" Value="Normal"/>
+    </Style>
+    <Style TargetType="{x:Type DataGrid}" BasedOn="{StaticResource {x:Type DataGrid}}">
+        <Setter Property="controls:ControlsHelper.ContentCharacterCasing" Value="Normal"/>
+    </Style>
+    <Style TargetType="{x:Type Expander}" BasedOn="{StaticResource {x:Type Expander}}">
+        <Setter Property="controls:ControlsHelper.ContentCharacterCasing" Value="Normal"/>
+    </Style>
+    <Style TargetType="{x:Type GroupBox}" BasedOn="{StaticResource {x:Type GroupBox}}">
+        <Setter Property="controls:ControlsHelper.ContentCharacterCasing" Value="Normal"/>
+    </Style>
+    <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
+        <Setter Property="FontSize" Value="11"/>
+    </Style>
+    <Style TargetType="{x:Type controls:MetroTabItem}" BasedOn="{StaticResource {x:Type controls:MetroTabItem}}">
+        <Setter Property="controls:HeaderedControlHelper.HeaderFontSize" Value="14"/>
+    </Style>
+
+    <Style x:Key="UnderlinedTabControl" TargetType="{x:Type controls:MetroTabControl}" BasedOn="{StaticResource {x:Type controls:MetroTabControl}}">
+        <Setter Property="controls:TabControlHelper.UnderlinePlacement" Value="Top"/>
+        <Setter Property="controls:TabControlHelper.Underlined" Value="SelectedTabItem"/>
+        <Setter Property="controls:TabControlHelper.UnderlineBrush" Value="{DynamicResource MahApps.Brushes.Accent}"/>
+        <Setter Property="controls:TabControlHelper.UnderlineMouseOverBrush" Value="Transparent"/>
+    </Style>
+
+    <Style x:Key="ToolButton" TargetType="{x:Type Button}" BasedOn="{StaticResource MahApps.Styles.Button.Circle}">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style x:Key="ToolLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,1,0,7"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Text}"/>
+    </Style>
+
+    <Style x:Key="OptionsToggle" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource MahApps.Styles.ToggleButton.Flat}">
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Transparent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource MahApps.Brushes.Control.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Text}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Gray.MouseOver}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource MahApps.Brushes.Accent}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Gray.SemiTransparent}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Gray.SemiTransparent}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource MahApps.Brushes.Accent}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="OptionsPopupPanel" TargetType="{x:Type Border}">
+        <Setter Property="MinWidth" Value="170"/>
+        <Setter Property="Padding" Value="8"/>
+        <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.ThemeBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource MahApps.Brushes.Control.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="2"/>
+    </Style>
+    <Style x:Key="OptionsCheckBox" TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="Margin" Value="3,0"/>
+    </Style>
+
+    <Style x:Key="PropertyExpander" TargetType="{x:Type Expander}" BasedOn="{StaticResource {x:Type Expander}}">
+        <Setter Property="IsExpanded" Value="True"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+    </Style>
+    <Style x:Key="PropertyName" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="2,0,4,0"/>
+    </Style>
+    <Style x:Key="PropertyValue" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PropertyName}">
+        <Setter Property="Grid.Column" Value="1"/>
+    </Style>
+    <!-- A property row: the label on the left, the value or control fills the rest -->
+    <Style x:Key="PropertyRow" TargetType="{x:Type DockPanel}">
+        <Setter Property="Margin" Value="2,3,2,0"/>
+    </Style>
+    <Style x:Key="PropertyLabel" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PropertyName}">
+        <Setter Property="Width" Value="124"/>
+    </Style>
+    <Style x:Key="PropertyWarning" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PropertyName}">
+        <Setter Property="Grid.Column" Value="1"/>
+        <Setter Property="Margin" Value="2,2,0,0"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Control.Validation}"/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="PropertyNumber" TargetType="{x:Type controls:NumericUpDown}" BasedOn="{StaticResource {x:Type controls:NumericUpDown}}">
+        <Setter Property="Grid.Column" Value="1"/>
+        <!-- Typed values apply on Enter or focus loss, so each edit is one undo step -->
+        <Setter Property="ChangeValueOnTextChanged" Value="False"/>
+        <Setter Property="TextAlignment" Value="Left"/>
+        <Setter Property="StringFormat" Value="0.###"/>
+        <Setter Property="Minimum" Value="-100000"/>
+        <Setter Property="Maximum" Value="100000"/>
+        <EventSetter Event="PreviewTextInput" Handler="PropertyNumber_PreviewTextInput"/>
+    </Style>
+
+    <!-- Text and font fields bind with UpdateSourceTrigger=LostFocus, so each typed value is one undo step. Enter applies it too. -->
+    <Style x:Key="PropertyText" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Grid.Column" Value="1"/>
+        <EventSetter Event="KeyDown" Handler="PropertyText_KeyDown"/>
+    </Style>
+    <Style x:Key="PropertyComboText" TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="Grid.Column" Value="1"/>
+        <Setter Property="IsEditable" Value="True"/>
+        <EventSetter Event="KeyDown" Handler="PropertyText_KeyDown"/>
+    </Style>
+
+    <Style x:Key="SettingsPage" TargetType="{x:Type Grid}">
+        <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.SystemControlBackgroundAltMediumLow}"/>
+    </Style>
+</ResourceDictionary>

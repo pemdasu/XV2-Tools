@@ -1,0 +1,32 @@
+<UserControl x:Class="IggyEditor.Preview.LogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Same layout as XenoKit's log: newest or repeated entries on top, # counts repeats -->
+    <DataGrid x:Name="logGrid" IsReadOnly="True" SelectionMode="Single" AutoGenerateColumns="False"
+              HeadersVisibility="Column" CanUserSortColumns="False" MouseDoubleClick="LogGrid_MouseDoubleClick">
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="#" Binding="{Binding Num}" Width="Auto" MinWidth="20"/>
+            <DataGridTextColumn Header="Severity" Binding="{Binding Type}" Width="Auto" MinWidth="60"/>
+            <DataGridTextColumn Header="Location" Binding="{Binding Location}" Width="Auto" MinWidth="60">
+                <DataGridTextColumn.ElementStyle>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                    </Style>
+                </DataGridTextColumn.ElementStyle>
+            </DataGridTextColumn>
+            <DataGridTextColumn Header="Description" Binding="{Binding Message}" Width="*">
+                <DataGridTextColumn.ElementStyle>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="TextWrapping" Value="Wrap"/>
+                        <Setter Property="ToolTip" Value="{Binding Message}"/>
+                    </Style>
+                </DataGridTextColumn.ElementStyle>
+            </DataGridTextColumn>
+        </DataGrid.Columns>
+        <DataGrid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Copy Log Entry" Click="CopyLogEntry_Click"/>
+                <MenuItem Header="Clear All" Click="ClearLog_Click"/>
+            </ContextMenu>
+        </DataGrid.ContextMenu>
+    </DataGrid>
+</UserControl>

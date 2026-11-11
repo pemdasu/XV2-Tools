@@ -575,6 +575,15 @@ namespace Xv2CoreLib.Resource.App
 
         #endregion
 
+        #region IggyEditor
+        //Flex SDK compiler for AS3 edits, picked by the user. Empty means mxmlc.exe from PATH.
+        public string IggyEditor_MxmlcPath { get; set; } = "";
+        //Xenoverse 1 folder (DBXV.exe and the cpks) for "Open from game" with Xenoverse 1. Empty until the user picks it.
+        public string IggyEditor_Xv1Directory { get; set; } = "";
+        //Language of the .iggytex and font libraries that a movie opens with, when the movie has that language
+        public string IggyEditor_DefaultLanguage { get; set; } = "en";
+        #endregion
+
         public static Settings Load(string path)
         {
             Settings settings = new Settings();

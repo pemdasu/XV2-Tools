@@ -1,0 +1,548 @@
+<ResourceDictionary x:Class="IggyEditor.View.Properties.PropertyTemplates"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+                    xmlns:vm="clr-namespace:IggyEditor.ViewModel">
+
+    <!-- App.xaml merges this dictionary before its own resources exist, so the templates need their own converter -->
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
+    <DataTemplate x:Key="InfoRowTemplate" DataType="{x:Type vm:InfoRow}">
+        <DockPanel Style="{StaticResource PropertyRow}">
+            <TextBlock Style="{StaticResource PropertyLabel}" Text="{Binding Name}"/>
+            <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Value}"/>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:MovieViewModel}">
+        <StackPanel>
+            <Expander Header="Movie" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="File"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding File, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Stage"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Stage, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Frame rate"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding FrameRate, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Records"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Records, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Exports"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Exports, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="ABC classes"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding AbcClasses, Mode=OneWay}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+            <ContentControl Content="{Binding Timeline}" Focusable="False"/>
+            <Expander Header="Imports" Style="{StaticResource PropertyExpander}" Visibility="{Binding HasImports, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Imports}" ItemTemplate="{StaticResource InfoRowTemplate}"/>
+            </Expander>
+            <Expander Header="Textures" Style="{StaticResource PropertyExpander}">
+                <ItemsControl ItemsSource="{Binding Textures}" ItemTemplate="{StaticResource InfoRowTemplate}"/>
+            </Expander>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:TimelineInfo}">
+        <StackPanel>
+            <Expander Header="Timeline" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Frames"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Frames, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Commands"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Commands, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Places"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Places, Mode=OneWay}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Frame labels" Style="{StaticResource PropertyExpander}" Visibility="{Binding HasLabels, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Labels}" ItemTemplate="{StaticResource InfoRowTemplate}"/>
+            </Expander>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:TextureViewModel}">
+        <Expander Header="Texture" Style="{StaticResource PropertyExpander}">
+            <StackPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Texture ID"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding TextureId, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Source ID"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding SourceId, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="DDS"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Dds, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Bytes"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Bytes, Mode=OneWay}"/>
+                </DockPanel>
+            </StackPanel>
+        </Expander>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AbcClassViewModel}">
+        <Expander Header="ABC class" Style="{StaticResource PropertyExpander}">
+            <StackPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Name"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Name, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Export"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Export, Mode=OneWay}"/>
+                </DockPanel>
+            </StackPanel>
+        </Expander>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PlacementViewModel}">
+        <StackPanel>
+            <Expander Header="Placement" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Depth"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Depth, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="65535" StringFormat="0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Instance name"/>
+                        <TextBox Style="{StaticResource PropertyText}" Text="{Binding InstanceName, UpdateSourceTrigger=LostFocus}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Show on canvas (editor only)"/>
+                        <CheckBox IsChecked="{Binding ShowOnCanvas}" Margin="2,0" AutomationProperties.Name="Show on canvas"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Blend mode"/>
+                        <ComboBox ItemsSource="{Binding BlendModes}" SelectedIndex="{Binding BlendMode}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Morph ratio"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Ratio, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="65535" Interval="256" StringFormat="0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Mask up to depth"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding ClipDepth, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="65535" StringFormat="0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Character"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Character, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="From"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding From, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="AS3 class"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding ClassName, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Placed on frame"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding PlacedOnFrame, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Removed on frame"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding RemovedOnFrame, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Cache as bitmap"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding CacheAsBitmap, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Flags (raw)"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding RawFlags, Mode=OneWay}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+
+            <Expander Header="Transform" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="X"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding X, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Y"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Y, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Scale X"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding ScaleX, UpdateSourceTrigger=PropertyChanged}" Interval="0.05"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Scale Y"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding ScaleY, UpdateSourceTrigger=PropertyChanged}" Interval="0.05"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Rotation (deg)"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Rotation, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Skew (deg)"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Skew, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="A, B, C, D"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding MatrixValues, Mode=OneWay}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+
+            <Expander Header="Color transform" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Multiply red"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding MultiplyRed, UpdateSourceTrigger=PropertyChanged}" Minimum="-10" Maximum="10" Interval="0.05"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Multiply green"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding MultiplyGreen, UpdateSourceTrigger=PropertyChanged}" Minimum="-10" Maximum="10" Interval="0.05"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Multiply blue"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding MultiplyBlue, UpdateSourceTrigger=PropertyChanged}" Minimum="-10" Maximum="10" Interval="0.05"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Multiply alpha"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding MultiplyAlpha, UpdateSourceTrigger=PropertyChanged}" Minimum="-10" Maximum="10" Interval="0.05"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Add red"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding AddRed, UpdateSourceTrigger=PropertyChanged}" Minimum="-255" Maximum="255" StringFormat="0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Add green"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding AddGreen, UpdateSourceTrigger=PropertyChanged}" Minimum="-255" Maximum="255" StringFormat="0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Add blue"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding AddBlue, UpdateSourceTrigger=PropertyChanged}" Minimum="-255" Maximum="255" StringFormat="0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Add alpha"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding AddAlpha, UpdateSourceTrigger=PropertyChanged}" Minimum="-255" Maximum="255" StringFormat="0"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+
+            <Expander Header="Filters" Style="{StaticResource PropertyExpander}" Visibility="{Binding HasFilters, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Filters}" ItemTemplate="{StaticResource InfoRowTemplate}"/>
+            </Expander>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:RecordViewModel}">
+        <StackPanel>
+            <Expander Header="Record" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Type"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Type, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Character ID"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding CharacterId, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Export"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Export, Mode=OneWay}"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource PropertyName}" Margin="4,3,2,0" Text="Read only: the record is in an imported library"
+                               Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVisibility}}"/>
+                </StackPanel>
+            </Expander>
+            <ContentControl Content="{Binding Details}" Focusable="False"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ShapeViewModel}">
+        <StackPanel>
+            <Expander Header="{Binding Header}" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="{Binding BoundsName}"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Bounds, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}" Visibility="{Binding HasEndBounds, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="End bounds"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding EndBounds, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Sub-shapes"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding SubShapes, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Path vertices"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Vertices, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Has curves"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding HasCurves, Mode=OneWay}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Fill styles" Style="{StaticResource PropertyExpander}" Visibility="{Binding HasFills, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Fills}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:FillStyleViewModel}">
+                            <DockPanel Style="{StaticResource PropertyRow}">
+                                <TextBlock Style="{StaticResource PropertyLabel}" Text="{Binding Name}"/>
+                                <Grid>
+                                    <controls:ColorPicker SelectedColor="{Binding Color, UpdateSourceTrigger=LostFocus}" IsRecentColorPaletteVisible="False" IsEnabled="{Binding IsEditable}"
+                                                          Visibility="{Binding HasColor, Converter={StaticResource BoolToVisibility}}" ToolTip="{Binding Summary}"/>
+                                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Summary}" Visibility="{Binding IsSummaryShown, Converter={StaticResource BoolToVisibility}}"/>
+                                </Grid>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+            <Expander Header="Line styles" Style="{StaticResource PropertyExpander}" Visibility="{Binding HasLines, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:LineStyleViewModel}">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource PropertyRow}">
+                                    <TextBlock Style="{StaticResource PropertyLabel}" Text="{Binding ColorName}"/>
+                                    <controls:ColorPicker SelectedColor="{Binding Color, UpdateSourceTrigger=LostFocus}" IsRecentColorPaletteVisible="False" IsEnabled="{Binding IsEditable}"/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource PropertyRow}">
+                                    <TextBlock Style="{StaticResource PropertyLabel}" Text="{Binding WidthName}"/>
+                                    <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Width, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1000" Interval="0.5" IsEnabled="{Binding IsEditable}"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SpriteViewModel}">
+        <StackPanel>
+            <Expander Header="Sprite" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Depth count"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding DepthCount, Mode=OneWay}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Scale-9 grid"/>
+                        <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding ScalingGrid, Mode=OneWay}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+            <ContentControl Content="{Binding Timeline}" Focusable="False"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:BitmapViewModel}">
+        <Expander Header="Bitmap" Style="{StaticResource PropertyExpander}">
+            <StackPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Width"/>
+                    <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Width, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="32767" StringFormat="0" IsEnabled="{Binding IsEditable}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Height"/>
+                    <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Height, UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="32767" StringFormat="0" IsEnabled="{Binding IsEditable}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Channels"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Channels, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="SWF source tag"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding SourceTag, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Texture"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Texture, Mode=OneWay}"/>
+                </DockPanel>
+            </StackPanel>
+        </Expander>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:EditTextViewModel}">
+        <StackPanel>
+            <Expander Header="Edit text" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="{Binding TextName}"/>
+                        <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120"
+                                 VerticalScrollBarVisibility="Auto" IsReadOnly="{Binding IsReadOnly}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Font class"/>
+                        <StackPanel>
+                            <ComboBox Style="{StaticResource PropertyComboText}" ItemsSource="{Binding Fonts}" Text="{Binding FontClass, UpdateSourceTrigger=LostFocus}"
+                                      IsReadOnly="{Binding IsReadOnly}" IsEnabled="{Binding IsEditable}" DropDownClosed="FontClass_DropDownClosed">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource MahApps.Brushes.Gray3}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Style="{StaticResource PropertyWarning}" Text="{Binding FontWarning}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Font size (px)"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding FontSize, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3276.75" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Color"/>
+                        <controls:ColorPicker SelectedColor="{Binding Color, UpdateSourceTrigger=LostFocus}" IsRecentColorPaletteVisible="False" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Align"/>
+                        <ComboBox ItemsSource="{Binding Aligns}" SelectedIndex="{Binding Align}" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Max length"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding MaxLength, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="65535" StringFormat="0" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Left margin (px)"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding LeftMargin, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3276.75" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Right margin (px)"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding RightMargin, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3276.75" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Indent (px)"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Indent, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="3276.75" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Leading (px)"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Leading, UpdateSourceTrigger=PropertyChanged}" Minimum="-1638.4" Maximum="1638.35" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Edit text bounds" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Left"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Left, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Top"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Top, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Right"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Right, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Bottom"/>
+                        <controls:NumericUpDown Style="{StaticResource PropertyNumber}" Value="{Binding Bottom, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEditable}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Edit text flags" Style="{StaticResource PropertyExpander}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Word wrap"/>
+                        <CheckBox IsChecked="{Binding WordWrap}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Multiline"/>
+                        <CheckBox IsChecked="{Binding Multiline}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Password"/>
+                        <CheckBox IsChecked="{Binding Password}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Read only"/>
+                        <CheckBox IsChecked="{Binding ReadOnly}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Auto size"/>
+                        <CheckBox IsChecked="{Binding AutoSize}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="No select"/>
+                        <CheckBox IsChecked="{Binding NoSelect}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Border"/>
+                        <CheckBox IsChecked="{Binding Border}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Was static"/>
+                        <CheckBox IsChecked="{Binding WasStatic}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="HTML"/>
+                        <CheckBox IsChecked="{Binding Html}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource PropertyRow}">
+                        <TextBlock Style="{StaticResource PropertyLabel}" Text="Use outlines"/>
+                        <CheckBox IsChecked="{Binding UseOutlines}" IsEnabled="{Binding IsEditable}" Margin="2,0"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:FontViewModel}">
+        <Expander Header="Font" Style="{StaticResource PropertyExpander}">
+            <StackPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Name"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Name, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Glyphs"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Glyphs, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Ascent"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Ascent, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Descent"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Descent, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Leading"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Leading, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="SWF tag version"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding Version, Mode=OneWay}"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource PropertyRow}">
+                    <TextBlock Style="{StaticResource PropertyLabel}" Text="Kerning pairs"/>
+                    <TextBlock Style="{StaticResource PropertyValue}" Text="{Binding KerningPairs, Mode=OneWay}"/>
+                </DockPanel>
+                <Image Source="{Binding Sample}" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="4"/>
+            </StackPanel>
+        </Expander>
+    </DataTemplate>
+</ResourceDictionary>
