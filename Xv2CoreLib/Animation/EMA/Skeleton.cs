@@ -1079,7 +1079,7 @@ namespace Xv2CoreLib.EMA
             offset += 4;
             offset += 2; //unk and boneCount
             offset += (IKBones.Count * 2);
-            offset += Utils.CalculatePadding(startOffset, 4);
+            offset += Utils.CalculatePadding(offset, 4);
             offset += (IKBones.Count * 4);
 
             return offset - startOffset;
