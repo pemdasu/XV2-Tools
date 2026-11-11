@@ -106,3 +106,6 @@ ExportedObj/
 *.pdb
 *.opendb
 
+
+#Iggy SDK, not part of this repository
+IggyEditor/Preview/Native/sdk/
