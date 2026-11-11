@@ -202,14 +202,14 @@ namespace Xv2CoreLib.SAV
         public const int HC_DECK = 517304;
 
         //New stuff in 1.15
-        public const int PARTNER_KEY_FLAGS = 506772; //These need to be set or else the keys dont work (1 - 10)
+        public const int PARTNER_KEY_FLAGS = 506772; //32 bits, one per partner, see SAV_File.ValidatePartnerKeyFlags. A key does not work without its bit.
         public const int MASCOT_FLAGS_OFFSET = 204;
         public const int MASCOT_COUNT = 64; //64 bytes (512 bits)
         public const int ARTWORK_FLAGS_OFFSET = 506228;
         public const int ARTWORK_COUNT = 128; //If more artwork is added in the future, it could continue on from this offset
 
         //New stuff in 1.17
-        public const int PARTNER_KEY_FLAGS2 = 724484; //Like the previous keys, these need to be set if the keys are in the inventory. (11 - 15)
+        public const int PARTNER_KEY_FLAGS2 = 724484; //64 bits, one per partner, see SAV_File.ValidatePartnerKeyFlags. Mod partners such as Revamp's 91 to 100 use bits 34 and up.
 
 
 
@@ -600,6 +600,9 @@ namespace Xv2CoreLib.SAV
 
         public static int SAV_SIGNATURE = 1447121699;
         public const ulong VERSION_XOR = 0x7468656265636F6E;
+        public const int LATEST_KNOWN_VERSION = 41;
+        //No game version has these save versions
+        private const int UNUSED_VERSION_24 = 24, UNUSED_VERSION_25 = 25, UNUSED_VERSION_28 = 28;
 
         #region VersionUiProperties
         [YAXDontSerialize]
@@ -683,6 +686,8 @@ namespace Xv2CoreLib.SAV
                         return "1.25.02";
                     case 40:
                         return "1.26";
+                    case 41:
+                        return "1.27";
                     default:
                         return String.Format("Unknown ({0})", Version);
 
@@ -697,47 +702,20 @@ namespace Xv2CoreLib.SAV
             {
                 switch (Version)
                 {
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
+                    case >= 1 and <= 9:
                         return "The following data can't be edited on this save version:\n-Hero Colosseum\n-Infinite History\n-Mentor Customization\n-Crystal Raid";
                     case 10:
                         return "The following data can't be edited on this save version:\n-Infinite History\n-Mentor Customization\n-Crystal Raid";
                     case 11:
                     case 12:
                         return "The following data can't be edited on this save version:\n-Crystal Raid";
-                    case 13:
-                    case 14:
-                    case 15:
-                    case 16:
-                    case 17:
+                    case >= 13 and <= 17:
                         return "The following data can't be edited on this save version:\n-Artwork\n-Mascots";
-                    case 18:
-                    case 19:
-                    case 20:
-                    case 21:
-                    case 22:
-                    case 23:
-                    case 26:
-                    case 27:
-                    case 29:
-                    case 30:
-                    case 31:
-                    case 32:
-                    case 33:
-                    case 34:
-                    case 35:
-                    case 36:
-                    case 37:
-                    case 38:
-                    case 39:
-                    case 40:
+                    case UNUSED_VERSION_24:
+                    case UNUSED_VERSION_25:
+                    case UNUSED_VERSION_28:
+                        return "This save version is not supported. It is recommened to update the application (if one is available).";
+                    case >= 18 and <= LATEST_KNOWN_VERSION:
                         return null;
                     default:
                         return "This save version is not supported. It is recommened to update the application (if one is available).";
@@ -752,44 +730,13 @@ namespace Xv2CoreLib.SAV
             {
                 switch (Version)
                 {
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
-                    case 11:
-                    case 12:
-                    case 13:
-                    case 14:
-                    case 15:
-                    case 16:
-                    case 17:
+                    case >= 1 and <= 17:
                         return Brushes.OrangeRed;
-                    case 18:
-                    case 19:
-                    case 20:
-                    case 21:
-                    case 22:
-                    case 23:
-                    case 26:
-                    case 27:
-                    case 29:
-                    case 30:
-                    case 31:
-                    case 32:
-                    case 33:
-                    case 34:
-                    case 35:
-                    case 36:
-                    case 37:
-                    case 38:
-                    case 39:
-                    case 40:
+                    case UNUSED_VERSION_24:
+                    case UNUSED_VERSION_25:
+                    case UNUSED_VERSION_28:
+                        return Brushes.Orange;
+                    case >= 18 and <= LATEST_KNOWN_VERSION:
                         return Brushes.Blue;
                     default:
                         return Brushes.Orange;
@@ -858,6 +805,10 @@ namespace Xv2CoreLib.SAV
         }
 
         #region FileInfo
+        //Vanilla keys. The save editor replaces this with the key items found in extra_item.idb.
+        [YAXDontSerialize]
+        public HashSet<int> PartnerKeyIds { get; set; } = new HashSet<int>(Enumerable.Range(KEYS1_FIRST, KEYS1_LAST - KEYS1_FIRST + 1).Concat(Enumerable.Range(KEYS2_FIRST, KEYS2_LAST - KEYS2_FIRST + 1)));
+
         //Bytes
         [YAXAttributeForClass]
         public bool IsEncrypted { get; set; }
@@ -1101,6 +1052,11 @@ namespace Xv2CoreLib.SAV
 
             //Header
             savFile.Version = rawBytes[5];
+
+            //A game update can move data without changing the file size, so a newer save must not be edited with the old layout
+            if (savFile.Version > LATEST_KNOWN_VERSION)
+                throw new InvalidDataException($"Save version {savFile.Version} is newer than the latest supported version ({LATEST_KNOWN_VERSION}). The save layout can be different in that version, so it was not loaded.");
+
             savFile.FileBytes = bytes;
             savFile.SteamID = BitConverter.ToUInt64(rawBytes, 8) ^ VERSION_XOR;
             savFile.Zeni = BitConverter.ToUInt32(rawBytes, 44);
@@ -1325,69 +1281,50 @@ namespace Xv2CoreLib.SAV
             }
         }
 
+        //Bit = partner ID - first partner of its flags
+        private const int FLAGS1_FIRST_PARTNER = 47, FLAGS1_LAST_PARTNER = 56, FLAGS2_FIRST_PARTNER = 57, FLAGS2_LAST_PARTNER = 110;
+        //Vanilla key items: 13 to 27 unlock partners 47 to 61, 31 to 35 unlock partners 64 to 68
+        private const int KEYS1_FIRST = 13, KEYS1_LAST = 27, KEYS1_FIRST_PARTNER = 47, KEYS2_FIRST = 31, KEYS2_LAST = 35, KEYS2_FIRST_PARTNER = 64;
+
         public List<byte> ValidatePartnerKeyFlags(List<byte> bytes)
         {
-            //Set the flags if the keys are currently in the inventory
-            BitArray flag = new BitArray(bytes.GetRange(Offsets.PARTNER_KEY_FLAGS, 4).ToArray());
+            //A key only works in-game when the flag for its partner is set
+            uint flags1 = BitConverter.ToUInt32(bytes.GetRange(Offsets.PARTNER_KEY_FLAGS, 4).ToArray(), 0);
+            ulong flags2 = BitConverter.ToUInt64(bytes.GetRange(Offsets.PARTNER_KEY_FLAGS2, 8).ToArray(), 0);
 
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 13))
-                flag[0] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 14))
-                flag[1] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 15))
-                flag[2] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 16))
-                flag[3] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 17))
-                flag[4] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 18))
-                flag[5] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 19))
-                flag[6] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 20))
-                flag[7] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 21))
-                flag[8] = true;
-
-            if (Inventory.ImportantItems.Any(x => x.I_00 == 22))
-                flag[9] = true;
-
-            int num = Utils.ConvertToInt(flag);
-            bytes = Utils.ReplaceRange(bytes, BitConverter.GetBytes(num), Offsets.PARTNER_KEY_FLAGS);
-
-            //Keys added in 1.17
-            if (Version >= 22)
+            foreach (var item in Inventory.ImportantItems.Where(x => PartnerKeyIds.Contains(x.I_00)))
             {
-                BitArray flag2 = new BitArray(bytes.GetRange(Offsets.PARTNER_KEY_FLAGS2, 4).ToArray());
-
-                if (Inventory.ImportantItems.Any(x => x.I_00 == 23))
-                    flag2[0] = true;
-
-                if (Inventory.ImportantItems.Any(x => x.I_00 == 24))
-                    flag2[1] = true;
-
-                if (Inventory.ImportantItems.Any(x => x.I_00 == 25))
-                    flag2[2] = true;
-
-                if (Inventory.ImportantItems.Any(x => x.I_00 == 26))
-                    flag2[3] = true;
-
-                if (Inventory.ImportantItems.Any(x => x.I_00 == 27))
-                    flag2[4] = true;
-
-                int num2 = Utils.ConvertToInt(flag2);
-                bytes = Utils.ReplaceRange(bytes, BitConverter.GetBytes(num2), Offsets.PARTNER_KEY_FLAGS2);
+                switch (PartnerIdForKey(item.I_00))
+                {
+                    case int partnerId when partnerId >= FLAGS1_FIRST_PARTNER && partnerId <= FLAGS1_LAST_PARTNER:
+                        flags1 |= 1u << (partnerId - FLAGS1_FIRST_PARTNER);
+                        break;
+                    case int partnerId when partnerId >= FLAGS2_FIRST_PARTNER && partnerId <= FLAGS2_LAST_PARTNER:
+                        flags2 |= 1UL << (partnerId - FLAGS2_FIRST_PARTNER);
+                        break;
+                }
             }
 
+            bytes = Utils.ReplaceRange(bytes, BitConverter.GetBytes(flags1), Offsets.PARTNER_KEY_FLAGS);
+
+            if (Version >= 22)
+                bytes = Utils.ReplaceRange(bytes, BitConverter.GetBytes(flags2), Offsets.PARTNER_KEY_FLAGS2);
+
             return bytes;
+        }
+
+        public static int PartnerIdForKey(int keyItemId)
+        {
+            switch (keyItemId)
+            {
+                case int id when id >= KEYS1_FIRST && id <= KEYS1_LAST:
+                    return id - KEYS1_FIRST + KEYS1_FIRST_PARTNER;
+                case int id when id >= KEYS2_FIRST && id <= KEYS2_LAST:
+                    return id - KEYS2_FIRST + KEYS2_FIRST_PARTNER;
+                default:
+                    //Assumed: IDB key entries have no partner field, and Revamp's keys 91 to 100 use the partner ID as the item ID
+                    return keyItemId;
+            }
         }
     }
 
@@ -1828,8 +1765,19 @@ namespace Xv2CoreLib.SAV
                 }
                 else
                 {
-                    MentorCustomizations[i].Name = String.Format("Unknown Mentor ({0})", i);
-                    MentorCustomizations[i].IsVisible = Visibility.Collapsed;
+                    //Mod partners have no entry in the character table, so name them after the key that unlocks them
+                    int keyId = GeneralInfo.IdManager.PartnerKeyIds.FirstOrDefault(x => SAV_File.PartnerIdForKey(x) == i);
+
+                    if (keyId != 0)
+                    {
+                        MentorCustomizations[i].Name = GeneralInfo.IdManager.GetEquipment(keyId, EquipmentType.ImportantItem)?.Name ?? $"Partner {i}";
+                        MentorCustomizations[i].IsVisible = Visibility.Visible;
+                    }
+                    else
+                    {
+                        MentorCustomizations[i].Name = String.Format("Unknown Mentor ({0})", i);
+                        MentorCustomizations[i].IsVisible = Visibility.Collapsed;
+                    }
                 }
             }
         }
@@ -3510,38 +3458,17 @@ namespace Xv2CoreLib.SAV
             return QQBangs.FirstOrDefault(a => a.Name == name);
         }
 
-        public void AddPartnerKeys()
+        public void AddPartnerKeys(IEnumerable<int> keyIds)
         {
-            AddPartnerKey(13); //Key 1
-            AddPartnerKey(14); //Key 2
-            AddPartnerKey(15); //Key 3
-            AddPartnerKey(16); //Key 4
-            AddPartnerKey(17); //Key 5
-            AddPartnerKey(18); //Key 6
-            AddPartnerKey(19); //Key 7
-            AddPartnerKey(20); //Key 8
-            AddPartnerKey(21); //Key 9
-            AddPartnerKey(22); //Key 10
-            AddPartnerKey(23); //Key 11
-            AddPartnerKey(24); //Key 12
-            AddPartnerKey(25); //Key 13
-            AddPartnerKey(26); //Key 14
-            AddPartnerKey(27); //Key 15
-            AddPartnerKey(31); //Key 16
-            AddPartnerKey(32); //Key 17
-            AddPartnerKey(33); //Key 18
-            AddPartnerKey(34); //Key 19
-            AddPartnerKey(35); //Key 20
-        }
+            foreach (int id in keyIds)
+            {
+                var item = ImportantItems.FirstOrDefault(x => x.I_00 == id);
 
-        private void AddPartnerKey(int id)
-        {
-            var item = ImportantItems.FirstOrDefault(x => x.I_00 == id);
-
-            if (item == null)
-                ImportantItems.Add(new InventoryItem(id, EquipmentType.ImportantItem));
-            else
-                item.I_05 = 1;
+                if (item == null)
+                    ImportantItems.Add(new InventoryItem(id, EquipmentType.ImportantItem));
+                else
+                    item.I_05 = 1;
+            }
         }
 
         //Events
@@ -5285,7 +5212,7 @@ namespace Xv2CoreLib.SAV
 
             ulong combinedRequirement = (ulong)TokipediaEntry.AlternatePaths + (ulong)TokipediaEntry.BranchingPaths; //Joining both paths togher into a single value for easier comparison
             ulong bitTotal = combinedRequirement & setBitsValue; //Copying all bits that belong to a path into a new value
-            int totalRequirementsMeet = Utils.GetSetBitCount((long)bitTotal);
+            int totalRequirementsMeet = CountSetBits(bitTotal);
 
             //Now check if any bits that dont belong to any of the paths are set
             ulong nonreqBits = combinedRequirement ^ (ulong)TokipediaFlags.Bitmask;
@@ -5293,8 +5220,18 @@ namespace Xv2CoreLib.SAV
 
             //MessageBox.Show(String.Format("Reqs Meet: {0}\nAlt Paths: {1}\nBranch Paths: {2}\nID: {3}\nnonReqBits: {4}", totalRequirementsMeet, TokipediaEntry.AlternatePaths, TokipediaEntry.BranchingPaths, TokipediaEntry.ID, nonreqBits));
 
-            int totalPaths = Utils.GetSetBitCount((long)combinedRequirement) + 1; //For 100% the game requires all paths to be completed + one non-path completed.
+            int totalPaths = CountSetBits(combinedRequirement) + 1; //For 100% the game requires all paths to be completed + one non-path completed.
             return (100f / totalPaths) * totalRequirementsMeet;
+        }
+
+        private static int CountSetBits(ulong value)
+        {
+            int count = 0;
+
+            for (; value != 0; value &= value - 1)
+                count++;
+
+            return count;
         }
 
 #endif

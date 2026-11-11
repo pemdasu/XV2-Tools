@@ -57,6 +57,8 @@ namespace Xv2CoreLib.IDB
         public List<IDB_Entry> Entries { get; set; }
 
         #region LoadSave
+#if !SaveEditor
+        //The save editor links single Xv2CoreLib files and does not include FileManager
         [FileLoad]
         public static IDB_File Load(string path, Xv2FileIO fileIO, bool onlyFromCpk)
         {
@@ -66,6 +68,7 @@ namespace Xv2CoreLib.IDB
 
             return idbFile;
         }
+#endif
 
         public static IDB_File Load(byte[] bytes)
         {
