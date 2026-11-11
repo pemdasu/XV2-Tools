@@ -69,6 +69,13 @@ namespace XV2_Xml_Serializer
                                 case ".ers":
                                     new Xv2CoreLib.ERS.Parser(fileLocation, true);
                                     break;
+                                case ".iggy":
+                                    new Xv2CoreLib.Iggy.Parser(fileLocation, true);
+                                    break;
+                                case ".iggytex":
+                                case ".iggyted":
+                                    new Xv2CoreLib.IggyTexture.Parser(fileLocation, true);
+                                    break;
                                 case ".qxd":
                                     new Xv2CoreLib.QXD.Parser(fileLocation, true);
                                     break;
@@ -393,6 +400,13 @@ namespace XV2_Xml_Serializer
                         break;
                     case ".ers":
                         new Xv2CoreLib.ERS.Deserializer(fileLocation);
+                        break;
+                    case ".iggy":
+                        new Xv2CoreLib.Iggy.Deserializer(fileLocation);
+                        break;
+                    case ".iggytex":
+                    case ".iggyted":
+                        new Xv2CoreLib.IggyTexture.Deserializer(fileLocation);
                         break;
                     case ".qxd":
                         new Xv2CoreLib.QXD.Deserializer(fileLocation);

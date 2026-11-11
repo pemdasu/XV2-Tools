@@ -25,6 +25,7 @@ namespace Xv2CoreLib.Resource
         public string GameDir { get; set; }
         private bool AsyncInit { get; set; }
         private string[] CustomLoadOrder = null;
+        private string CpkDirectory = null;
 
         private Exception InitException = null;
 
@@ -34,9 +35,11 @@ namespace Xv2CoreLib.Resource
         /// <param name="gameDirectory">The path to the Xenoverse 2 directory. This is the root folder that contains the cpk and data subfolders.</param>
         /// <param name="asyncInitialization">If true, the cpks will be initialized on a seperate thread. Use the property IsInitialized to determine whether the initilization has been completed.</param>
         /// <param name="customCpkLoadOrder">A custom cpk load order can be specified here. Include the file names with the extension. If null, the default Xenoverse 2 load order will be used.</param>
-        public Xv2FileIO(string gameDirectory, bool asyncInitialization = false, string[] customCpkLoadOrder = null)
+        /// <param name="cpkDirectory">The folder with the cpks. If null, the cpk subfolder of the game directory (Xenoverse 2). Xenoverse 1 keeps its cpks in the game directory itself.</param>
+        public Xv2FileIO(string gameDirectory, bool asyncInitialization = false, string[] customCpkLoadOrder = null, string cpkDirectory = null)
         {
             CustomLoadOrder = customCpkLoadOrder;
+            CpkDirectory = cpkDirectory;
             AsyncInit = asyncInitialization;
             GameDir = gameDirectory;
 
@@ -80,9 +83,11 @@ namespace Xv2CoreLib.Resource
 
         private bool InitCpkReader()
         {
-            if (Directory.Exists(string.Format("{0}/cpk", GameDir)))
+            string cpkDirectory = CpkDirectory ?? string.Format("{0}/cpk", GameDir);
+
+            if (Directory.Exists(cpkDirectory))
             {
-                cpkReader = new CPK_Reader(string.Format("{0}/cpk", GameDir), false, CustomLoadOrder);
+                cpkReader = new CPK_Reader(cpkDirectory, false, CustomLoadOrder);
                 return true;
             }
             else
