@@ -269,21 +269,24 @@ namespace Xv2CoreLib.EMB_CLASS
 
 
         //Texture Details (readonly)
+        //A DDS texture has its size in the header, so reading the size does not decode the image.
+        //It is possible for the texture to not be DDS (and loads perfectly fine ingame), so we must check.
+        private bool IsDds => !IsNull() && Data.Length >= 20 && BitConverter.ToInt32(Data, 0) == DDS_SIGNATURE;
+
         public int Height
         {
             get
             {
-                //It is possible for the texture to not be DDS (and loads perfectly fine ingame), so we must check.
-                if (IsNull() || Texture == null) return 0;
-                return (BitConverter.ToInt32(Data, 0) == DDS_SIGNATURE) ? BitConverter.ToInt32(Data, 16) : (int)Texture.Height;
+                if (IsDds) return BitConverter.ToInt32(Data, 16);
+                return IsNull() || Texture == null ? 0 : (int)Texture.Height;
             }
         }
         public int Width
         {
             get
             {
-                if (IsNull() || Texture == null) return 0;
-                return (BitConverter.ToInt32(Data, 0) == DDS_SIGNATURE) ? BitConverter.ToInt32(Data, 12) : (int)Texture.Width;
+                if (IsDds) return BitConverter.ToInt32(Data, 12);
+                return IsNull() || Texture == null ? 0 : (int)Texture.Width;
             }
         }
         public string FilesizeString
@@ -375,6 +378,15 @@ namespace Xv2CoreLib.EMB_CLASS
                 loadDds = true;
                 ddsIsLoading = false;
             }
+        }
+
+        /// <summary>
+        /// Frees the decoded bitmap. The next read of Texture decodes Data again. An edited bitmap stays, because SaveDds writes it back into Data.
+        /// </summary>
+        public void ReleaseTexture()
+        {
+            if (wasEdited || ddsIsLoading) return;
+            _texture = null;
         }
 
         /// <summary>
