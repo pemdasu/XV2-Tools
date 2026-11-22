@@ -3172,7 +3172,7 @@ namespace LB_Mod_Installer.Installer
                 case ".ems":
                     return ((EMS_File)data).Write();
                 case ".map":
-                    return ((FMP_File)data).Write();
+                    return ((FMP_File)data).SaveToBytes();
                 case ".cbs":
                     return ((CBS_File)data).SaveToBytes();
                 case ".emz":

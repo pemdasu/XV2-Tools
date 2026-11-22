@@ -21,12 +21,12 @@ namespace Xv2CoreLib.FMP
         public string Name { get; set; }
 
         [YAXDontSerialize]
-        public int SortID => Index;
+        public int SortID => 0;
 
         string IInstallable.Index
         {
-            get => Index.ToString();
-            set => Index = int.Parse(value);
+            get => Name;
+            set => Name = value;
         }
 
         [CustomSerialize(isHex: true)]
