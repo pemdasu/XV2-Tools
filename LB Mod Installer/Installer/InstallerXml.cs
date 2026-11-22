@@ -1129,9 +1129,7 @@ namespace LB_Mod_Installer.Installer
         AudioPackage,
         Binding,
         SkillDir,
-        EPatch,
-        LuaEngineFile,
-        LuaScript
+        EPatch
     }
 
     //Localisation
