@@ -3036,7 +3036,8 @@ namespace LB_Mod_Installer.Installer
                 case ".ems":
                     return EMS_File.Load(fileIO.GetFileFromGame(path, raiseEx, onlyFromCpk));
                 case ".emz":
-                    return EMZ_File.LoadData(fileIO.GetFileFromGame(path, raiseEx, onlyFromCpk));
+                    object emzData = EMZ_File.LoadData(fileIO.GetFileFromGame(path, raiseEx, onlyFromCpk));
+                    return emzData is EMB_File emzEmb ? new EMB_SerializedFile(emzEmb) : emzData;
                 case ".map":
                     return FMP_File.Load(fileIO.GetFileFromGame(path, raiseEx, onlyFromCpk));
                 case ".cbs":
@@ -3176,7 +3177,7 @@ namespace LB_Mod_Installer.Installer
                 case ".cbs":
                     return ((CBS_File)data).SaveToBytes();
                 case ".emz":
-                    if(data is EMB_File emb)
+                    if(data is EMB_SerializedFile emb)
                     {
                         return emb.SaveToBytes();
                     }

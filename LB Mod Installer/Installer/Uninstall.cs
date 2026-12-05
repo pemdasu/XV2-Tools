@@ -372,10 +372,10 @@ namespace LB_Mod_Installer.Installer
 
                     if(data == null)
                     {
-                        data = GetParsedFile<EMB_File>(path, false);
+                        data = GetParsedFile<EMB_SerializedFile>(path, false);
                     }
 
-                    if(data is EMB_File)
+                    if(data is EMB_SerializedFile)
                     {
                         Uninstall_EMB(path, file);
                     }
@@ -1076,7 +1076,7 @@ namespace LB_Mod_Installer.Installer
                 if (teacherSection != null)
                     UninstallEntries(binaryFile.Teachers, (cpkBinFile != null) ? cpkBinFile.Teachers : null, teacherSection.IDs);
                 if (objectSection != null)
-                    UninstallEntries(binaryFile.Objects, (cpkBinFile != null) ? cpkBinFile.Objects : null, objectSection.IDs);
+                    UninstallEntries(binaryFile.Objects, cpkBinFile?.Objects, objectSection.IDs);
                 if (actionSection != null)
                     UninstallEntries(binaryFile.Actions, (cpkBinFile != null) ? cpkBinFile.Actions : null, actionSection.IDs);
 
