@@ -2092,11 +2092,11 @@ namespace LB_Mod_Installer.Installer
                 Section section1 = file.GetSection(Sections.FMP_Section1Entry);
                 Section section2 = file.GetSection(Sections.FMP_Section2Entry);
 
-                UninstallEntries(binaryFile.ObjectGroups, (cpkBinFile != null) ? cpkBinFile.ObjectGroups : null, fragmentGroups.IDs);
-                UninstallEntries(binaryFile.CollisionGroups, (cpkBinFile != null) ? cpkBinFile.CollisionGroups : null, hitboxGroups.IDs);
-                UninstallEntries(binaryFile.Objects, (cpkBinFile != null) ? cpkBinFile.Objects : null, objects.IDs);
-                UninstallEntries(binaryFile.PhysicsMaterials, (cpkBinFile != null) ? cpkBinFile.PhysicsMaterials : null, section1.IDs);
-                UninstallEntries(binaryFile.MotionPresets, (cpkBinFile != null) ? cpkBinFile.MotionPresets : null, section2.IDs);
+                UninstallEntries(binaryFile.ObjectGroups, cpkBinFile?.ObjectGroups, fragmentGroups.IDs);
+                UninstallEntries(binaryFile.CollisionGroups, cpkBinFile?.CollisionGroups, hitboxGroups.IDs);
+                UninstallEntries(binaryFile.Objects, cpkBinFile?.Objects, objects.IDs);
+                UninstallEntries(binaryFile.PhysicsMaterials, cpkBinFile?.PhysicsMaterials, section1.IDs);
+                UninstallEntries(binaryFile.MotionPresets, cpkBinFile?.MotionPresets, section2.IDs);
             }
             catch (Exception ex)
             {
